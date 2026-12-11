@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-11 — Scope decision cards to Conductor appearance
+
+- The default Dashboard and workspace no longer mount the decision board or floating sheet.
+  The existing `useDocumentAppearance` hook owns the theme attribute.
+- With Conductor appearance on, the activity header says Dashboard and retains the unread count.
+  The light palette in `assets/maestro-appearance.css` adds pink workspace selection and user
+  messages, red tab indicators and a shaded composer.
+- To revert, revert `fix(maestro): scope decision cards and align Conductor workspace colors`.
+
 ## 2026-12-11 — Decision cards: answer waiting agents in place
 
 - A "N agents need you" pill (bottom right) opens a **Needs you** sheet. Every agent waiting on
@@ -17,7 +26,7 @@
 - When nothing is selected, the Dashboard's empty pane shows the waiting cards (`NeedsYouBoard`).
   The pill hides on the Dashboard.
 - Conductor appearance now has a palette: a warm light palette sampled from Conductor
-  (`assets/maestro-appearance.css`), switched on by `MaestroAppearanceRoot` through
+  (`assets/maestro-appearance.css`), switched on by `useDocumentAppearance` through
   `data-maestro-appearance`. With it on, the Dashboard keeps the workspaces sidebar and its
   group labels are in sentence case. Dark mode is unchanged.
 - With Conductor appearance on, a chat's single question shows as a decision card in place of the

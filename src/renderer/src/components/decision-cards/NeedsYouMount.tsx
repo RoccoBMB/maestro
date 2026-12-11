@@ -6,6 +6,7 @@ import {
   SheetHeader,
   SheetTitle
 } from '@/components/ui/sheet'
+import { conductorAppearanceEnabled } from '../../../../shared/maestro-settings'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
@@ -158,6 +159,11 @@ export function NeedsYouCards({
 
 /** Floating entry point outside the Dashboard, which shows the same cards in its main pane. */
 export function NeedsYouMount(): React.JSX.Element | null {
+  const enabled = useAppStore((state) => conductorAppearanceEnabled(state.settings))
+  return enabled ? <NeedsYouSheet /> : null
+}
+
+function NeedsYouSheet(): React.JSX.Element {
   const [open, setOpen] = useState(false)
   const { count, shown } = useNeedsYou(open)
   const onDashboard = useAppStore((state) => state.activeView === 'activity')

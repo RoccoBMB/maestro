@@ -1,7 +1,7 @@
 /*
  * Conductor appearance, light theme: warm paper surfaces in place of Orca's neutral greys.
  * Values were sampled from Conductor's light UI. Dark keeps Orca's palette (no reference yet).
- * Scoped to the root attribute that MaestroAppearanceRoot sets while the appearance is on.
+ * Scoped to the root attribute that useDocumentAppearance sets while the appearance is on.
  */
 :root[data-maestro-appearance].light {
   --background: #f9f6f2;
@@ -23,6 +23,15 @@
   --border: #e3e0db;
   --input: #d9d6d2;
   --ring: #c7524b;
+  --maestro-status-done: var(--ring);
+  --tab-active-indicator: var(--ring);
+  --maestro-user-surface-light: color-mix(
+    in srgb,
+    var(--worktree-sidebar-accent) 80%,
+    var(--background)
+  );
+  --worktree-sidebar-active: var(--worktree-sidebar-accent);
+  --worktree-sidebar-active-border: transparent;
   --worktree-sidebar: #f5f2ed;
   --worktree-sidebar-foreground: #191714;
   --worktree-sidebar-accent: #f0dfda;
@@ -37,6 +46,10 @@
   --sidebar-accent-foreground: #191714;
   --sidebar-border: #d9d6d2;
   --sidebar-ring: #c7524b;
+}
+
+:root[data-maestro-appearance].light .native-chat-appearance:not([data-native-chat-scheme='dark']) {
+  --chat-composer-surface: var(--muted);
 }
 
 /* Dashboard group headings read like Conductor's sidebar sections: sentence case, not caps. */

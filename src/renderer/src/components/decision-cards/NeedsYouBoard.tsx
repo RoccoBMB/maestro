@@ -1,3 +1,5 @@
+import { conductorAppearanceEnabled } from '../../../../shared/maestro-settings'
+import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
 import { NeedsYouCards, useNeedsYou } from './NeedsYouMount'
 
@@ -6,6 +8,11 @@ import { NeedsYouCards, useNeedsYou } from './NeedsYouMount'
  * Shows the pane's own empty state (`fallback`) when no agent is waiting.
  */
 export function NeedsYouBoard({ fallback }: { fallback: React.ReactNode }): React.ReactNode {
+  const enabled = useAppStore((state) => conductorAppearanceEnabled(state.settings))
+  return enabled ? <WaitingAgents fallback={fallback} /> : fallback
+}
+
+function WaitingAgents({ fallback }: { fallback: React.ReactNode }): React.ReactNode {
   const { shown } = useNeedsYou(true)
   if (shown.length === 0) {
     return fallback

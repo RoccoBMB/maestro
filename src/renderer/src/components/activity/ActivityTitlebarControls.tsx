@@ -5,9 +5,11 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useActivityUnreadCount } from './useActivityUnreadCount'
+import { conductorAppearanceEnabled } from '../../../../shared/maestro-settings'
 import { translate } from '@/i18n/i18n'
 
 export function ActivityTitlebarControls(): React.JSX.Element {
+  const conductor = useAppStore((state) => conductorAppearanceEnabled(state.settings))
   const unreadCount = useActivityUnreadCount()
   const closeActivityPage = useAppStore((s) => s.closeActivityPage)
 
@@ -17,7 +19,7 @@ export function ActivityTitlebarControls(): React.JSX.Element {
         className="flex min-w-0 items-center gap-2"
         style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
       >
-        {/* Activity hides sidebar navigation, so provide a dedicated Back action as Settings does. */}
+        {/* Keep Back available when the sidebar is collapsed. */}
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -40,9 +42,11 @@ export function ActivityTitlebarControls(): React.JSX.Element {
             )}
           </TooltipContent>
         </Tooltip>
-        <Bell className="size-3.5 shrink-0 text-muted-foreground" />
+        {!conductor && <Bell className="size-3.5 shrink-0 text-muted-foreground" />}
         <span className="truncate text-xs font-medium">
-          {translate('auto.components.activity.ActivityTitlebarControls.d6a8de3934', 'agents')}
+          {conductor
+            ? translate('auto.components.maestro.MaestroNavigation.5dcc8763a4', 'Dashboard')
+            : translate('auto.components.activity.ActivityTitlebarControls.d6a8de3934', 'agents')}
         </span>
         <Badge variant="secondary" className="h-5 px-1.5 text-[11px] font-normal">
           {translate(
