@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/sheet'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { getIndexedWorktreeById } from '@/store/slices/worktrees/listing/worktree-catalog-index'
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/structured-agent-session-status-feed'
 import { openDesktopStructuredSession } from '@/lib/activate-ai-vault-structured-session'
@@ -94,7 +95,7 @@ function useSessionsNeedingYou(targets: readonly RuntimeClientTarget[]): Waiting
 /** Decision-first home: every agent waiting on the person, answerable without opening its chat. */
 export function NeedsYouMount(): React.JSX.Element | null {
   const sessions = useSessionsNeedingYou(useReachableTargets())
-  const worktreesByRepo = useAppStore((state) => state.worktreesByRepo)
+  const worktreesByRepo = useAppStore(selectWorktreesByRepo)
   const [open, setOpen] = useState(false)
   // While open, keep answered sessions so their receipts stay visible after the agent moves on.
   const [shown, setShown] = useState<Waiting[]>([])
