@@ -28,6 +28,8 @@ const buttonVariants = cva(
           'rounded-l-none border-l border-border bg-muted/40 text-muted-foreground hover:bg-primary hover:text-primary-foreground focus-visible:bg-primary focus-visible:text-primary-foreground aria-expanded:bg-primary aria-expanded:text-primary-foreground',
         'pane-title': 'pane-title-split-trigger',
         'pane-title-close': 'pane-title-close',
+        // Quiet action on a tinted decision-card panel: card surface, no border.
+        surface: 'bg-card text-foreground shadow-xs hover:bg-card/80',
         // The worktree card's "rename failed" chip, for a failure the user can open.
         'destructive-chip':
           'border border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/15 hover:text-destructive'
@@ -46,6 +48,8 @@ const buttonVariants = cva(
         'icon-lg': 'size-10',
         // As tall as the composer's round Send button, so swapping between them keeps the row's height.
         pill: 'h-8 gap-1.5 rounded-full px-3 has-[>svg]:px-2.5 pointer-coarse:h-10',
+        // Decision-card actions: full-width pills that share a row.
+        decision: 'h-10 w-full gap-2 rounded-full px-5',
         chip: "h-4 gap-0.5 rounded px-0.5 text-[10px] leading-none has-[>svg]:px-0.5 [&_svg:not([class*='size-'])]:size-2.5"
       }
     },

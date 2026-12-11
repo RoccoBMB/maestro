@@ -9,7 +9,9 @@ const radioGroupVariants = cva('', {
     layout: {
       default: 'grid gap-2',
       cards: 'grid gap-3 md:grid-cols-2',
-      inline: 'flex flex-wrap items-center gap-2.5'
+      inline: 'flex flex-wrap items-center gap-2.5',
+      // Decision-card choice list: rows sit tight inside one tinted panel.
+      stack: 'grid gap-0.5'
     }
   },
   defaultVariants: { layout: 'default' }
@@ -25,6 +27,8 @@ const radioGroupItemVariants = cva(
         // Preview tile above a caption; children read the checked state via group-data-[state=checked].
         media:
           'group flex size-auto flex-col overflow-hidden rounded-xl border border-border bg-card text-left text-foreground transition-colors hover:border-foreground/30 data-[state=checked]:border-foreground/50 data-[state=checked]:ring-[3px] data-[state=checked]:ring-ring/25',
+        // Borderless choice row on a tinted panel; the chosen row lifts onto the card surface.
+        row: 'group flex size-auto w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-foreground transition-[background-color,box-shadow] duration-150 ease-out hover:bg-card/60 data-[state=checked]:bg-card data-[state=checked]:shadow-xs motion-reduce:transition-none',
         pill: 'inline-flex h-6 items-center gap-1.5 rounded-full border border-border px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-accent/60 data-[state=checked]:border-foreground/60 data-[state=checked]:bg-accent'
       }
     },

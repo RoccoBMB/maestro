@@ -19,7 +19,7 @@ import { SessionDecisionCards } from './SessionDecisionCards'
 const LOCAL: RuntimeClientTarget = { kind: 'local' }
 const AGENT_NAMES: Record<string, string> = { claude: 'Claude', codex: 'Codex' }
 
-type Waiting = { summary: AgentSessionStatusSummary; target: RuntimeClientTarget }
+export type Waiting = { summary: AgentSessionStatusSummary; target: RuntimeClientTarget }
 
 /** Host targets worth asking: this machine plus every remote host that currently answers. */
 function useReachableTargets(): RuntimeClientTarget[] {
@@ -92,28 +92,79 @@ function useSessionsNeedingYou(targets: readonly RuntimeClientTarget[]): Waiting
   return sessions
 }
 
-/** Decision-first home: every agent waiting on the person, answerable without opening its chat. */
-export function NeedsYouMount(): React.JSX.Element | null {
+/**
+ * Agents waiting on the person. While `keepAnswered` is on, answered sessions stay listed so
+ * their receipts remain visible after the agent moves on.
+ */
+export function useNeedsYou(keepAnswered: boolean): { count: number; shown: Waiting[] } {
   const sessions = useSessionsNeedingYou(useReachableTargets())
-  const worktreesByRepo = useAppStore(selectWorktreesByRepo)
-  const [open, setOpen] = useState(false)
-  // While open, keep answered sessions so their receipts stay visible after the agent moves on.
   const [shown, setShown] = useState<Waiting[]>([])
   useEffect(() => {
     setShown((previous) => {
-      if (!open) {
+      if (!keepAnswered) {
         return sessions
       }
       const next = new Map(previous.map((waiting) => [waiting.summary.sessionId, waiting]))
       sessions.forEach((waiting) => next.set(waiting.summary.sessionId, waiting))
       return [...next.values()]
     })
-  }, [sessions, open])
-  const count = sessions.length
+  }, [sessions, keepAnswered])
+  return { count: sessions.length, shown }
+}
+
+/** One decision-card group per waiting session. */
+export function NeedsYouCards({
+  shown,
+  onOpenThread
+}: {
+  shown: readonly Waiting[]
+  onOpenThread?: () => void
+}): React.JSX.Element {
+  const worktreesByRepo = useAppStore(selectWorktreesByRepo)
+  return (
+    <>
+      {shown.map(({ summary, target }) => {
+        const worktree = getIndexedWorktreeById(worktreesByRepo, summary.workspaceId)
+        const context = [worktree?.displayName, summary.conversationName]
+          .filter(Boolean)
+          .join(' · ')
+        return (
+          <SessionDecisionCards
+            key={summary.sessionId}
+            sessionId={summary.sessionId}
+            target={target}
+            agentName={AGENT_NAMES[summary.agent] ?? summary.agent}
+            {...(context ? { context } : {})}
+            onOpenThread={() => {
+              onOpenThread?.()
+              void openDesktopStructuredSession(
+                {
+                  kind: 'history',
+                  structuredSession: {
+                    sessionId: summary.sessionId,
+                    workspaceId: summary.workspaceId
+                  },
+                  agent: summary.agent
+                },
+                target
+              )
+            }}
+          />
+        )
+      })}
+    </>
+  )
+}
+
+/** Floating entry point outside the Dashboard, which shows the same cards in its main pane. */
+export function NeedsYouMount(): React.JSX.Element | null {
+  const [open, setOpen] = useState(false)
+  const { count, shown } = useNeedsYou(open)
+  const onDashboard = useAppStore((state) => state.activeView === 'activity')
 
   return (
     <>
-      {count > 0 || open ? (
+      {(count > 0 || open) && !onDashboard ? (
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -149,35 +200,7 @@ export function NeedsYouMount(): React.JSX.Element | null {
                 {translate('components.decision-cards.empty', 'No agent is waiting on you.')}
               </p>
             ) : null}
-            {shown.map(({ summary, target }) => {
-              const worktree = getIndexedWorktreeById(worktreesByRepo, summary.workspaceId)
-              const context = [worktree?.displayName, summary.conversationName]
-                .filter(Boolean)
-                .join(' · ')
-              return (
-                <SessionDecisionCards
-                  key={summary.sessionId}
-                  sessionId={summary.sessionId}
-                  target={target}
-                  agentName={AGENT_NAMES[summary.agent] ?? summary.agent}
-                  {...(context ? { context } : {})}
-                  onOpenThread={() => {
-                    setOpen(false)
-                    void openDesktopStructuredSession(
-                      {
-                        kind: 'history',
-                        structuredSession: {
-                          sessionId: summary.sessionId,
-                          workspaceId: summary.workspaceId
-                        },
-                        agent: summary.agent
-                      },
-                      target
-                    )
-                  }}
-                />
-              )
-            })}
+            <NeedsYouCards shown={shown} onOpenThread={() => setOpen(false)} />
           </div>
         </SheetContent>
       </Sheet>

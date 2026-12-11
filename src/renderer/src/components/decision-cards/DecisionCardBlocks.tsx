@@ -35,37 +35,36 @@ function OptionsBlock({ block, selection, onSelect, disabled }: BlockProps<'opti
       value={selection[0] ?? ''}
       onValueChange={(value) => onSelect([value])}
       disabled={disabled}
+      layout="stack"
     >
       {block.options.map((option) => (
-        <RadioGroupItem key={option.id} value={option.id} variant="card" className="group w-full">
-          <span className="flex w-full items-center gap-3">
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium text-pretty">
-                {option.label}
-                {option.recommended ? (
-                  <span className="ml-2 inline-block align-middle">
-                    <RecommendedBadge />
-                  </span>
-                ) : null}
-              </span>
-              {option.detail ? (
-                <span className="mt-0.5 block text-xs text-muted-foreground">{option.detail}</span>
+        <RadioGroupItem key={option.id} value={option.id} variant="row">
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-medium text-pretty">
+              {option.label}
+              {option.recommended ? (
+                <span className="ml-2 inline-block align-middle">
+                  <RecommendedBadge />
+                </span>
               ) : null}
             </span>
-            {option.meta ? (
-              <span className="shrink-0 text-sm tabular-nums text-foreground">{option.meta}</span>
+            {option.detail ? (
+              <span className="mt-0.5 block text-xs text-muted-foreground">{option.detail}</span>
             ) : null}
+          </span>
+          {option.meta ? (
+            <span className="shrink-0 text-sm tabular-nums text-foreground">{option.meta}</span>
+          ) : null}
+          <span
+            aria-hidden
+            className="grid size-4 shrink-0 place-items-center rounded-full border border-input group-data-[state=checked]:border-primary"
+          >
             <span
-              aria-hidden
-              className="grid size-4 shrink-0 place-items-center rounded-full border border-input group-data-[state=checked]:border-primary"
-            >
-              <span
-                className={cn(
-                  'size-2 rounded-full bg-primary transition-transform duration-150 ease-out motion-reduce:transition-none',
-                  selection[0] === option.id ? 'scale-100' : 'scale-0'
-                )}
-              />
-            </span>
+              className={cn(
+                'size-2 rounded-full bg-primary transition-transform duration-150 ease-out motion-reduce:transition-none',
+                selection[0] === option.id ? 'scale-100' : 'scale-0'
+              )}
+            />
           </span>
         </RadioGroupItem>
       ))}
@@ -83,12 +82,20 @@ function ChecklistBlock({ block, selection, onSelect, disabled }: BlockProps<'ch
           <label
             key={item.id}
             className={cn(
-              'flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-accent/60',
-              disabled && 'pointer-events-none opacity-60'
+              'flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 transition-[background-color,box-shadow] duration-150 ease-out hover:bg-card/60 motion-reduce:transition-none',
+              checked && 'bg-card shadow-xs hover:bg-card',
+              disabled && 'pointer-events-none'
             )}
           >
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium">{item.label}</span>
+              <span className="block text-sm font-medium text-pretty">
+                {item.label}
+                {item.recommended ? (
+                  <span className="ml-2 inline-block align-middle">
+                    <RecommendedBadge />
+                  </span>
+                ) : null}
+              </span>
               {item.detail ? (
                 <span className="block text-xs text-muted-foreground">{item.detail}</span>
               ) : null}
@@ -106,7 +113,9 @@ function ChecklistBlock({ block, selection, onSelect, disabled }: BlockProps<'ch
           </label>
         )
       })}
-      {total ? <p className="px-3 pt-2 text-xs font-medium tabular-nums">{total}</p> : null}
+      {total ? (
+        <p className="px-3 pt-1.5 pb-0.5 text-xs font-medium tabular-nums">{total}</p>
+      ) : null}
     </div>
   )
 }
@@ -114,7 +123,7 @@ function ChecklistBlock({ block, selection, onSelect, disabled }: BlockProps<'ch
 function MetricBlock({ block }: { block: Extract<DecisionBlock, { kind: 'metric' }> }) {
   const max = Math.max(...block.bars.map((bar) => bar.value), 1)
   return (
-    <div className="flex flex-col gap-3 px-1">
+    <div className="flex flex-col gap-3 px-3 pt-2 pb-1">
       <div>
         <p className="text-3xl font-semibold tabular-nums tracking-tight">{block.value}</p>
         {block.caption ? <p className="text-xs text-muted-foreground">{block.caption}</p> : null}
@@ -153,7 +162,7 @@ function FactsBlock({ block }: { block: Extract<DecisionBlock, { kind: 'facts' }
       {block.rows.map((row) => {
         const Icon = FACT_ICONS[row.icon]
         return (
-          <div key={row.label} className="flex items-center gap-3 px-1 py-1.5 text-sm">
+          <div key={row.label} className="flex items-center gap-3 px-3 py-2 text-sm">
             <Icon className="size-4 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1 truncate">{row.label}</span>
             {row.status ? (
@@ -169,10 +178,10 @@ function FactsBlock({ block }: { block: Extract<DecisionBlock, { kind: 'facts' }
 function CommandBlock({ block }: { block: Extract<DecisionBlock, { kind: 'command' }> }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <pre className="scrollbar-sleek overflow-x-auto rounded-md border border-border bg-background px-3 py-2 font-mono text-xs leading-relaxed">
+      <pre className="scrollbar-sleek overflow-x-auto rounded-xl bg-card px-3 py-2.5 font-mono text-xs leading-relaxed shadow-xs">
         {block.command}
       </pre>
-      {block.detail ? <p className="px-1 text-xs text-muted-foreground">{block.detail}</p> : null}
+      {block.detail ? <p className="px-3 text-xs text-muted-foreground">{block.detail}</p> : null}
     </div>
   )
 }
@@ -229,7 +238,7 @@ export function DecisionCardBlock(props: {
   const { block } = props
   switch (block.kind) {
     case 'text':
-      return <p className="px-1 text-sm text-muted-foreground">{block.text}</p>
+      return <p className="px-3 py-1 text-sm text-muted-foreground">{block.text}</p>
     case 'options':
       return <OptionsBlock {...props} block={block} />
     case 'checklist':

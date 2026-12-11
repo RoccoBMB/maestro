@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Check, Loader2, X } from 'lucide-react'
+import { ArrowUpRight, Check, Loader2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { SecuritySurface } from '@/components/ui/security-surface'
-import { Textarea } from '@/components/ui/textarea'
 import { translate } from '@/i18n/i18n'
 import { cn } from '@/lib/utils'
 import { DecisionCardBlock } from './DecisionCardBlocks'
@@ -17,6 +17,10 @@ import {
   type DecisionCardPhase
 } from './decision-card-spec'
 
+/**
+ * One decision: the agent's line, the choice on a tinted panel, and full-width pill actions.
+ * The primary pill carries the consequence and morphs in place (working → done).
+ */
 export function DecisionCard({
   card,
   phase,
@@ -31,11 +35,8 @@ export function DecisionCard({
   const [selection, setSelection] = useState(() => initialSelection(card))
   const [reply, setReply] = useState('')
   const busy = phase.kind === 'working'
+  const done = phase.kind === 'done'
   const hasSelectable = selectableBlock(card) !== undefined
-
-  if (phase.kind === 'done') {
-    return <DecisionReceipt card={card} phase={phase} onOpenThread={onOpenThread} />
-  }
 
   const replaces = card.reply?.replacesSelection === true
   const select = (next: string[]): void => {
@@ -58,131 +59,144 @@ export function DecisionCard({
     busy ||
     (action.requiresSelection === true && hasSelectable && selection.length === 0 && !reply.trim())
 
-  const actionButton = (
-    action: DecisionAction,
-    variant: 'default' | 'secondary' | 'ghost'
-  ): React.JSX.Element => {
-    const pending = phase.kind === 'working' && phase.actionId === action.id
+  const chosen = done
+    ? [card.primary, card.secondary, ...(card.others ?? [])].find(
+        (candidate) => candidate?.id === phase.actionId
+      )
+    : undefined
+
+  // Dismissed cards shrink to one quiet line; the prompt stays answerable in the chat.
+  if (done && chosen?.dismisses === true) {
     return (
-      <Button
-        key={action.id}
-        variant={variant}
-        disabled={blocked(action)}
-        onClick={() => press(action)}
+      <div
+        data-slot="decision-card-receipt"
+        className="flex items-center gap-2 px-1 text-xs text-muted-foreground animate-in fade-in-0 duration-200 ease-out motion-reduce:animate-none"
       >
-        {pending ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" /> : null}
-        {pending ? action.pendingLabel : fillActionLabel(card, action.label, selection)}
-      </Button>
+        <X className="size-3.5" />
+        <span className="min-w-0 flex-1 truncate">
+          {chosen.doneLabel} · {card.headline}
+        </span>
+        {onOpenThread ? (
+          <Button variant="ghost" size="xs" onClick={onOpenThread}>
+            {translate('components.decision-cards.openChat', 'Open chat')}
+          </Button>
+        ) : null}
+      </div>
     )
   }
+
+  const actions = [
+    ...(card.secondary ? [card.secondary] : []),
+    ...(card.others ?? []),
+    card.primary
+  ]
+  const pending = busy ? actions.find((action) => action.id === phase.actionId) : undefined
 
   const article = (
     <article
       data-slot="decision-card"
-      className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-xs animate-in fade-in-0 slide-in-from-bottom-1 duration-300 ease-out motion-reduce:animate-none"
+      className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-card p-4 text-card-foreground shadow-xs animate-in fade-in-0 slide-in-from-bottom-1 duration-300 ease-out motion-reduce:animate-none"
     >
-      <header className="flex flex-col gap-1">
-        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span className="size-1.5 rounded-full bg-agent-question" aria-hidden />
+      <header className="flex flex-col gap-1.5">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <span
+            aria-hidden
+            className={cn(
+              'size-1.5 shrink-0 rounded-full',
+              done ? 'bg-status-success' : 'bg-agent-question'
+            )}
+          />
           <span className="font-medium text-foreground">{card.agentName}</span>
-          {card.context ? <span className="truncate">· {card.context}</span> : null}
-        </p>
-        <h3 className="text-sm leading-snug font-medium text-pretty">{card.headline}</h3>
+          {card.context ? <span className="min-w-0 truncate">{card.context}</span> : null}
+          {onOpenThread ? (
+            <span className="ml-auto">
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={translate('components.decision-cards.openChat', 'Open chat')}
+                onClick={onOpenThread}
+              >
+                <ArrowUpRight />
+              </Button>
+            </span>
+          ) : null}
+        </div>
+        <h3 className="text-[15px] leading-snug text-pretty">{card.headline}</h3>
       </header>
 
-      {card.body.length > 0 ? (
-        <div className="flex flex-col gap-3 rounded-lg bg-[color-mix(in_srgb,var(--muted)_55%,var(--card))] p-2">
-          {keyedBlocks(card.body).map(({ key, block }) => (
-            <DecisionCardBlock
-              key={key}
-              block={block}
-              selection={selection}
-              onSelect={select}
-              disabled={busy}
-            />
-          ))}
-        </div>
+      <div
+        className={cn(
+          'flex flex-col gap-1.5 rounded-2xl bg-muted p-1.5',
+          done && 'pointer-events-none'
+        )}
+      >
+        {keyedBlocks(card.body).map(({ key, block }) => (
+          <DecisionCardBlock
+            key={key}
+            block={block}
+            selection={selection}
+            onSelect={select}
+            disabled={busy || done}
+          />
+        ))}
+
+        {done ? (
+          <Button variant="default" size="decision" tabIndex={-1} aria-live="polite">
+            <Check className="animate-in zoom-in-50 duration-200 ease-out motion-reduce:animate-none" />
+            {chosen?.doneLabel ?? translate('components.decision-cards.sent', 'Sent')}
+          </Button>
+        ) : pending ? (
+          <Button variant="default" size="decision" disabled aria-live="polite">
+            <Loader2 className="animate-spin motion-reduce:animate-none" />
+            {pending.pendingLabel}
+          </Button>
+        ) : (
+          <div
+            className="grid gap-1.5"
+            style={{ gridTemplateColumns: `repeat(${actions.length}, minmax(0, 1fr))` }}
+          >
+            {actions.map((action) => (
+              <Button
+                key={action.id}
+                variant={action === card.primary ? 'default' : 'surface'}
+                size="decision"
+                disabled={blocked(action)}
+                onClick={() => press(action)}
+              >
+                <span className="truncate">{fillActionLabel(card, action.label, selection)}</span>
+              </Button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {done && phase.summary ? (
+        <p className="px-1 text-xs text-muted-foreground">{phase.summary}</p>
       ) : null}
 
-      {card.reply ? (
-        <Textarea
+      {!done && card.reply ? (
+        <Input
+          density="pill"
           value={reply}
           onChange={(event) => type(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && reply.trim() && !blocked(card.primary)) {
+              press(card.primary)
+            }
+          }}
           placeholder={card.reply.placeholder}
           disabled={busy}
-          rows={1}
-          className="min-h-9 resize-none"
         />
       ) : null}
 
       {phase.kind === 'failed' ? (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className="px-1 text-xs text-destructive">
           {phase.message}
         </p>
       ) : null}
-
-      <footer className="flex flex-wrap items-center gap-2">
-        {onOpenThread ? (
-          <Button variant="ghost" size="sm" onClick={onOpenThread}>
-            {translate('components.decision-cards.openChat', 'Open chat')}
-          </Button>
-        ) : null}
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          {card.secondary
-            ? actionButton(card.secondary, card.secondary.dismisses ? 'ghost' : 'secondary')
-            : null}
-          {card.others?.map((action) => actionButton(action, 'secondary'))}
-          {actionButton(card.primary, 'default')}
-        </div>
-      </footer>
     </article>
   )
   return card.security ? <SecuritySurface>{article}</SecuritySurface> : article
-}
-
-function DecisionReceipt({
-  card,
-  phase,
-  onOpenThread
-}: {
-  card: DecisionCardSpec
-  phase: Extract<DecisionCardPhase, { kind: 'done' }>
-  onOpenThread?: () => void
-}): React.JSX.Element {
-  const action = [card.primary, card.secondary, ...(card.others ?? [])].find(
-    (candidate) => candidate?.id === phase.actionId
-  )
-  const dismissed = action?.dismisses === true
-  return (
-    <article
-      data-slot="decision-card-receipt"
-      className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 animate-in fade-in-0 zoom-in-[0.98] duration-200 ease-out motion-reduce:animate-none"
-    >
-      <span
-        className={cn(
-          'grid size-6 shrink-0 place-items-center rounded-full',
-          dismissed
-            ? 'bg-muted text-muted-foreground'
-            : 'bg-status-success-background text-status-success'
-        )}
-      >
-        {dismissed ? <X className="size-3.5" /> : <Check className="size-3.5" />}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium">
-          {action?.doneLabel ?? translate('components.decision-cards.sent', 'Sent')}
-        </span>
-        <span className="block truncate text-xs text-muted-foreground">
-          {phase.summary ?? `${card.agentName} · ${card.headline}`}
-        </span>
-      </span>
-      {onOpenThread ? (
-        <Button variant="ghost" size="sm" onClick={onOpenThread}>
-          {translate('components.decision-cards.openChat', 'Open chat')}
-        </Button>
-      ) : null}
-    </article>
-  )
 }
 
 /** Card bodies never reorder, so kind plus occurrence is a stable key. */

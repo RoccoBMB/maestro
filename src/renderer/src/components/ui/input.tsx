@@ -17,7 +17,9 @@ const inputVariants = cva('', {
     },
     density: {
       default: '',
-      compact: 'h-7 border-border bg-input/50 px-2 text-xs shadow-none md:text-xs'
+      compact: 'h-7 border-border bg-input/50 px-2 text-xs shadow-none md:text-xs',
+      // Decision-card reply: the composer's rounded field at card scale.
+      pill: 'h-10 rounded-full px-4'
     },
     // Reserves room for an icon button absolutely positioned inside the field's right edge.
     adornment: {
