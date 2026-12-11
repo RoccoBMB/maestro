@@ -25,12 +25,15 @@ export function DecisionCard({
   card,
   phase,
   onAnswer,
-  onOpenThread
+  onOpenThread,
+  replyRef
 }: {
   card: DecisionCardSpec
   phase: DecisionCardPhase
   onAnswer: (answer: DecisionAnswer) => void
   onOpenThread?: () => void
+  /** Lets a host route typing and paste into the reply field. */
+  replyRef?: React.Ref<HTMLInputElement>
 }): React.JSX.Element {
   const [selection, setSelection] = useState(() => initialSelection(card))
   const [reply, setReply] = useState('')
@@ -176,6 +179,7 @@ export function DecisionCard({
 
       {!done && card.reply ? (
         <Input
+          ref={replyRef}
           density="pill"
           value={reply}
           onChange={(event) => type(event.target.value)}

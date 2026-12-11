@@ -21628,7 +21628,11 @@
       "sendCount": "Send {count}",
       "useChoice": "Use {choice}",
       "answered": "Answered",
-      "replyPlaceholder": "Or write your own answer…"
+      "replyPlaceholder": "Or write your own answer…",
+      "notTakenHere": "The agent did not take this answer. Try again.",
+      "skip": "Skip",
+      "skipping": "Skipping",
+      "skipped": "Skipped"
     }
   },
   "dashboardPopout": {

@@ -10,6 +10,18 @@ import type { DecisionAction, DecisionAnswer, DecisionCard } from './decision-ca
 // Claude marks its own pick this way in AskUserQuestion option labels.
 const RECOMMENDED_SUFFIX = /\s*\(recommended\)\s*$/i
 
+/** In the chat, the second action cancels the prompt as the chat card's Skip does. */
+export const SKIP_ACTION_ID = 'skip'
+
+function skip(): DecisionAction {
+  return {
+    id: SKIP_ACTION_ID,
+    label: translate('components.decision-cards.skip', 'Skip'),
+    pendingLabel: translate('components.decision-cards.skipping', 'Skipping'),
+    doneLabel: translate('components.decision-cards.skipped', 'Skipped')
+  }
+}
+
 function notNow(): DecisionAction {
   return {
     id: 'not-now',
@@ -23,7 +35,7 @@ function notNow(): DecisionAction {
 /** A live agent prompt as a decision card, or null when it needs the full chat card (several questions). */
 export function decisionCardFromPrompt(
   item: StructuredPromptItem,
-  source: { agentName: string; context?: string }
+  source: { agentName: string; context?: string; surface?: 'board' | 'chat' }
 ): DecisionCard | null {
   const { body } = item
   const base = { id: item.itemId, agentName: source.agentName, context: source.context }
@@ -89,7 +101,7 @@ export function decisionCardFromPrompt(
       doneLabel: translate('components.decision-cards.answered', 'Answered'),
       requiresSelection: true
     },
-    secondary: notNow(),
+    secondary: source.surface === 'chat' ? skip() : notNow(),
     ...(question.freeTextQuestionId
       ? {
           reply: {
