@@ -5,31 +5,35 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { StructuredPromptItem } from '../../../../shared/agent-session/view/structured-agent-session-message-projection'
 import { ChatDecisionCard, chatDecisionCard } from './ChatDecisionCard'
 
-const prompt: StructuredPromptItem = {
-  itemId: 'ask',
-  revision: 1,
-  sequence: 1,
-  observedAt: 1,
-  body: {
-    kind: 'question',
-    question: 'Which database?',
-    options: [],
-    questions: [
-      {
-        id: 'q1',
-        header: 'Storage',
-        question: 'Which database?',
-        multiSelect: false,
-        options: [
-          { id: 'sqlite', label: 'SQLite (Recommended)' },
-          { id: 'postgres', label: 'Postgres' }
-        ],
-        freeTextQuestionId: 'q1'
-      }
-    ],
-    resolution: { state: 'pending', selectedOptionId: null, resolvedBy: null, resolvedAt: null }
-  }
-} as StructuredPromptItem
+const pending: StructuredPromptItem['body']['resolution'] = {
+  state: 'pending',
+  selectedOptionId: null,
+  resolvedBy: null,
+  resolvedAt: null
+}
+const sqliteQuestion = {
+  id: 'q1',
+  header: 'Storage',
+  question: 'Which database?',
+  multiSelect: false,
+  options: [
+    { id: 'sqlite', label: 'SQLite (Recommended)' },
+    { id: 'postgres', label: 'Postgres' }
+  ],
+  freeTextQuestionId: 'q1'
+}
+
+function promptWith(body: StructuredPromptItem['body']): StructuredPromptItem {
+  return { itemId: 'ask', revision: 1, sequence: 1, observedAt: 1, body }
+}
+
+const prompt = promptWith({
+  kind: 'question',
+  question: 'Which database?',
+  options: [],
+  questions: [sqliteQuestion],
+  resolution: pending
+})
 
 let container: HTMLDivElement
 let root: ReturnType<typeof createRoot>
@@ -149,28 +153,27 @@ describe('ChatDecisionCard', () => {
   })
 
   it('leaves approvals to the chat approval card', () => {
-    const approval = {
-      ...prompt,
-      body: {
-        kind: 'approval',
-        title: 'Run rm -rf build',
-        options: [{ id: 'allow', label: 'Allow' }]
-      }
-    } as unknown as StructuredPromptItem
+    const approval = promptWith({
+      kind: 'approval',
+      title: 'Run rm -rf build',
+      detail: null,
+      options: [{ id: 'allow', label: 'Allow' }],
+      resolution: pending
+    })
     expect(chatDecisionCard(approval, 'Claude')).toBeNull()
   })
 
   it('keeps multi-question prompts on the step-by-step chat card', () => {
-    const grouped = {
-      ...prompt,
-      body: {
-        ...prompt.body,
-        questions: [
-          ...(prompt.body.kind === 'question' ? (prompt.body.questions ?? []) : []),
-          { id: 'q2', question: 'Where?', multiSelect: false, options: [] }
-        ]
-      }
-    } as StructuredPromptItem
+    const grouped = promptWith({
+      kind: 'question',
+      question: '2 questions',
+      options: [],
+      questions: [
+        sqliteQuestion,
+        { id: 'q2', question: 'Where?', multiSelect: false, options: [] }
+      ],
+      resolution: pending
+    })
     expect(chatDecisionCard(grouped, 'Claude')).toBeNull()
   })
 })
