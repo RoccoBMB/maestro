@@ -79,7 +79,8 @@ export function MaestroNavigation() {
         size="sidebar"
         onClick={() => {
           setView('activity')
-          setSidebarBody('agents')
+          // The Dashboard lists agents in its own column; the sidebar keeps workspaces.
+          setSidebarBody('workspaces')
         }}
       >
         <LayoutDashboard className="size-4" />

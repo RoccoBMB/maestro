@@ -1,0 +1,48 @@
+/*
+ * Conductor appearance, light theme: warm paper surfaces in place of Orca's neutral greys.
+ * Values were sampled from Conductor's light UI. Dark keeps Orca's palette (no reference yet).
+ * Scoped to the root attribute that MaestroAppearanceRoot sets while the appearance is on.
+ */
+:root[data-maestro-appearance].light {
+  --background: #f9f6f2;
+  --editor-surface: #fffdfa;
+  --foreground: #191714;
+  --card: #fffdfa;
+  --card-foreground: #191714;
+  --popover: #fffdfa;
+  --popover-foreground: #191714;
+  --floating-surface: rgba(255, 253, 250, 0.86);
+  --primary: #191714;
+  --primary-foreground: #fffdfa;
+  --secondary: #eae7e2;
+  --secondary-foreground: #191714;
+  --muted: #eae7e2;
+  --muted-foreground: #8a8884;
+  --accent: #eeebe6;
+  --accent-foreground: #191714;
+  --border: #e3e0db;
+  --input: #d9d6d2;
+  --ring: #c7524b;
+  --worktree-sidebar: #f5f2ed;
+  --worktree-sidebar-foreground: #191714;
+  --worktree-sidebar-accent: #f0dfda;
+  --worktree-sidebar-accent-foreground: #191714;
+  --worktree-sidebar-border: #d9d6d2;
+  --worktree-sidebar-ring: #c7524b;
+  --sidebar: #f5f2ed;
+  --sidebar-foreground: #191714;
+  --sidebar-primary: #191714;
+  --sidebar-primary-foreground: #fffdfa;
+  --sidebar-accent: #f0dfda;
+  --sidebar-accent-foreground: #191714;
+  --sidebar-border: #d9d6d2;
+  --sidebar-ring: #c7524b;
+}
+
+/* Dashboard group headings read like Conductor's sidebar sections: sentence case, not caps. */
+:root[data-maestro-appearance] [data-activity-group-label] {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}

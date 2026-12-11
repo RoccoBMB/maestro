@@ -43,6 +43,7 @@ import { PlainSshTerminalPanels } from './components/plain-ssh-terminal/PlainSsh
 import { PluginShotReplayMount } from './components/plugins/view/PluginShotReplayMount'
 import { AddToChatPointMenuHost } from './components/native-chat/AddToChatMenu'
 import { NeedsYouMount } from './components/decision-cards/NeedsYouMount'
+import { MaestroAppearanceRoot } from './components/maestro/MaestroAppearanceRoot'
 import { installActiveWorktreeRemovalSuccessor } from './lib/active-worktree-removal-successor'
 
 function App(): React.JSX.Element {
@@ -127,6 +128,7 @@ function App(): React.JSX.Element {
         <PlainSshTerminalPanels />
         <PluginShotReplayMount />
         <NeedsYouMount />
+        <MaestroAppearanceRoot />
       </TooltipProvider>
       <SkillFreshnessNudge />
       <WorktreeBaseFallbackDialog />
