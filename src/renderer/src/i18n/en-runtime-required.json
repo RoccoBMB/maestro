@@ -1448,6 +1448,12 @@
     }
   },
   "components": {
+    "decision-cards": {
+      "agentsNeedYou_one": "{{count}} agent needs you",
+      "agentsNeedYou_other": "{{count}} agents need you",
+      "multiPart_one": "{{agent}} asked a multi-part question. Open the chat to answer.",
+      "multiPart_other": "{{agent}} asked {{count}} multi-part questions. Open the chat to answer."
+    },
     "maestro": {
       "chat": {
         "messageCount_one": "{{count}} message",

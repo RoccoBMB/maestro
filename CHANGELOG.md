@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-11 — Decision cards: answer waiting agents in place
+
+- A "N agents need you" pill (bottom right) opens a **Needs you** sheet. Every agent waiting on
+  the person shows as a self-contained decision card, answered without opening its chat.
+- Cards cover single-question AskUserQuestion prompts (options, checklist, free text; Claude's
+  "(Recommended)" pick is pre-selected) and tool approvals (provider order, inside `SecuritySurface`).
+  Multi-part questions link to the chat. Answers go through the chat's own prompt-response path.
+- Sessions come from the status feed for this machine and every reachable remote host; only
+  sessions the host confirmed on this connection are shown.
+- Code: `src/renderer/src/components/decision-cards/`, mounted in `App.tsx`. Fixtures in
+  `DecisionCard.fixture.tsx` include richer blocks (metric, facts, command, live compare previews).
+- Revert: revert the `feat(decision-cards)` commits; no settings, schema or profile migration.
+
 ## 2026-11-12 — Ship: Maestro parity build on `rocco/core`
 
 - `rocco/core` now fast-forwards to `rocco/parity`, which contains the Conductor appearance, Maestro naming and parity
