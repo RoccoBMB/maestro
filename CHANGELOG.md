@@ -20,6 +20,11 @@
   (`assets/maestro-appearance.css`), switched on by `MaestroAppearanceRoot` through
   `data-maestro-appearance`. With it on, the Dashboard keeps the workspaces sidebar and its
   group labels are in sentence case. Dark mode is unchanged.
+- With Conductor appearance on, a chat's single question shows as a decision card in place of the
+  composer (`ChatDecisionCard`, chosen in `NativeChatStructuredPromptCard`). Keys 1–9 pick a row;
+  Skip and Escape cancel the prompt, and Skip stays available while an answer is sending.
+  Approvals, multi-question prompts, prompts this build cannot answer and the default appearance
+  keep the old chat cards, so approval guards (newer subjects, plans, blocked paths) are unchanged.
 - Revert: revert the `feat(decision-cards)` and `feat(maestro)` commits; no settings, schema or profile migration.
 
 ## 2026-11-12 — Ship: Maestro parity build on `rocco/core`
