@@ -350,6 +350,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
               agentName={agentLabel}
               response={promptResponse}
               onCancel={cancelPrompt}
+              answerable={!promptsUnanswerable}
               shouldFocus={!promptsUnanswerable && props.isVisible && props.isFocusedGroup}
               answerInputRef={questionAnswerInputRef}
             />

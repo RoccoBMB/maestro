@@ -18,7 +18,8 @@ function skip(): DecisionAction {
     id: SKIP_ACTION_ID,
     label: translate('components.decision-cards.skip', 'Skip'),
     pendingLabel: translate('components.decision-cards.skipping', 'Skipping'),
-    doneLabel: translate('components.decision-cards.skipped', 'Skipped')
+    doneLabel: translate('components.decision-cards.skipped', 'Skipped'),
+    staysAvailable: true
   }
 }
 
@@ -40,7 +41,8 @@ export function decisionCardFromPrompt(
   const { body } = item
   const base = { id: item.itemId, agentName: source.agentName, context: source.context }
   if (body.kind === 'approval') {
-    if (body.options.length === 0) {
+    // The chat's approval card owns newer subjects, plans and blocked paths; it keeps them.
+    if (body.options.length === 0 || source.surface === 'chat') {
       return null
     }
     // Provider order, first option primary, as the chat's approval card does: ids and labels vary by provider.

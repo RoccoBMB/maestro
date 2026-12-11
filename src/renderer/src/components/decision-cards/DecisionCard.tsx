@@ -94,6 +94,9 @@ export function DecisionCard({
     card.primary
   ]
   const pending = busy ? actions.find((action) => action.id === phase.actionId) : undefined
+  const escape = pending
+    ? actions.find((action) => action.staysAvailable === true && action !== pending)
+    : undefined
 
   const article = (
     <article
@@ -149,10 +152,17 @@ export function DecisionCard({
             {chosen?.doneLabel ?? translate('components.decision-cards.sent', 'Sent')}
           </Button>
         ) : pending ? (
-          <Button variant="default" size="decision" disabled aria-live="polite">
-            <Loader2 className="animate-spin motion-reduce:animate-none" />
-            {pending.pendingLabel}
-          </Button>
+          <div className={cn('grid gap-1.5', escape && 'grid-cols-2')}>
+            {escape ? (
+              <Button variant="surface" size="decision" onClick={() => press(escape)}>
+                <span className="truncate">{escape.label}</span>
+              </Button>
+            ) : null}
+            <Button variant="default" size="decision" disabled aria-live="polite">
+              <Loader2 className="animate-spin motion-reduce:animate-none" />
+              {pending.pendingLabel}
+            </Button>
+          </div>
         ) : (
           <div
             className="grid gap-1.5"

@@ -11,13 +11,14 @@ import type { useStructuredPromptResponseHold } from './use-structured-prompt-re
 
 /**
  * The card that stands in for the composer while the agent waits on the person.
- * Conductor appearance answers single questions and approvals on a decision card.
+ * Conductor appearance answers single questions on a decision card.
  */
 export function NativeChatStructuredPromptCard({
   prompt,
   agentName,
   response,
   onCancel,
+  answerable,
   shouldFocus,
   answerInputRef
 }: {
@@ -25,11 +26,13 @@ export function NativeChatStructuredPromptCard({
   agentName: string
   response: ReturnType<typeof useStructuredPromptResponseHold>
   onCancel: () => void
+  /** False when this build cannot answer the prompt; the chat's own cards say why. */
+  answerable: boolean
   shouldFocus: boolean
   answerInputRef: RefObject<HTMLTextAreaElement | null>
 }): React.JSX.Element | null {
   const decisionCards = useAppStore((store) => conductorAppearanceEnabled(store.settings))
-  const card = decisionCards ? chatDecisionCard(prompt, agentName) : null
+  const card = decisionCards && answerable ? chatDecisionCard(prompt, agentName) : null
   const key = `${prompt.itemId}:${prompt.revision}`
   const isSubmitting = response.holds(prompt)
   if (card) {

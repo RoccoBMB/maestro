@@ -1,16 +1,24 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useRef, useState, type RefObject } from 'react'
 import type { AgentSessionPromptResponse } from '../../../../shared/agent-session/agent-session-question-answer'
 import type { StructuredPromptItem } from '../../../../shared/agent-session/view/structured-agent-session-message-projection'
+import { isEditableTarget } from '@/lib/editable-target'
 import { translate } from '@/i18n/i18n'
+import { useNativeChatPromptCardFocus } from '../native-chat/prompts/use-native-chat-prompt-card-focus'
+import { useNativeChatQuestionKeys } from '../native-chat/prompts/use-native-chat-question-keys'
 import { DecisionCard } from './DecisionCard'
-import type { DecisionAnswer, DecisionCard as DecisionCardSpec } from './decision-card-spec'
+import {
+  selectableBlock,
+  type DecisionAnswer,
+  type DecisionCard as DecisionCardSpec,
+  type DecisionCardPhase
+} from './decision-card-spec'
 import {
   SKIP_ACTION_ID,
   decisionCardFromPrompt,
   promptResponseFromAnswer
 } from './structured-prompt-decision-card'
 
-/** The chat's pending prompt as a decision card, or null when it needs the step-by-step chat card. */
+/** A chat's single question as a decision card; null keeps the chat's own card (approvals, several questions). */
 export function chatDecisionCard(
   prompt: StructuredPromptItem,
   agentName: string
@@ -19,8 +27,8 @@ export function chatDecisionCard(
 }
 
 /**
- * Stands in for the composer while the agent waits on one question or approval.
- * The answer takes the chat's own response path; Skip cancels the prompt as the chat card does.
+ * Stands in for the composer while the agent waits on one question.
+ * The answer takes the chat's own response path; Skip and Escape cancel the prompt as the chat card does.
  */
 export function ChatDecisionCard({
   prompt,
@@ -42,26 +50,44 @@ export function ChatDecisionCard({
 }): React.JSX.Element {
   const rootRef = useRef<HTMLDivElement>(null)
   const [pressed, setPressed] = useState<string | null>(null)
+  const [cancelling, setCancelling] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!autoFocus) {
+  // Focus the card, not a control: an Enter that lands as the card arrives must not answer.
+  useNativeChatPromptCardFocus(rootRef, autoFocus)
+  const choices = selectableBlock(card)
+  const choiceCount =
+    choices?.kind === 'checklist'
+      ? choices.items.length
+      : choices?.kind === 'options'
+        ? choices.options.length
+        : 0
+  // 1–9 pick a row, as on the chat card; the row's own control keeps selection state.
+  useNativeChatQuestionKeys(
+    rootRef,
+    autoFocus && !holding && !cancelling,
+    choiceCount,
+    (index) =>
+      rootRef.current
+        ?.querySelectorAll<HTMLElement>('[role="radio"], [role="checkbox"]')
+        [index]?.click(),
+    () => false
+  )
+
+  const cancel = (): void => {
+    if (cancelling) {
       return
     }
-    // Keyboard starts on the agent's pick, as the chat card's focus does.
-    const target = rootRef.current?.querySelector<HTMLElement>(
-      '[role="radio"][data-state="checked"], [role="radio"], [role="checkbox"], button:not(:disabled)'
-    )
-    target?.focus({ preventScroll: true })
-  }, [autoFocus])
-
+    setCancelling(true)
+    onCancel()
+  }
   const notTaken = translate(
     'components.decision-cards.notTakenHere',
     'The agent did not take this answer. Try again.'
   )
   const answer = async (decision: DecisionAnswer): Promise<void> => {
     if (decision.actionId === SKIP_ACTION_ID) {
-      onCancel()
+      cancel()
       return
     }
     const response = promptResponseFromAnswer(prompt, decision)
@@ -80,17 +106,29 @@ export function ChatDecisionCard({
     }
   }
 
-  const phase = failure
-    ? { kind: 'failed' as const, message: failure }
-    : holding && pressed
-      ? { kind: 'working' as const, actionId: pressed }
-      : { kind: 'proposed' as const }
+  const phase: DecisionCardPhase = cancelling
+    ? { kind: 'working', actionId: SKIP_ACTION_ID }
+    : failure
+      ? { kind: 'failed', message: failure }
+      : holding && pressed
+        ? { kind: 'working', actionId: pressed }
+        : { kind: 'proposed' }
 
   return (
     <div
       ref={rootRef}
       data-slot="chat-decision-card"
-      className="mx-auto w-full max-w-(--chat-content-max-width) px-3 pt-2 pb-4 sm:px-4"
+      data-native-chat-prompt-card-focus={autoFocus || undefined}
+      tabIndex={-1}
+      onKeyDown={(event) => {
+        // Escape in the reply field is editing, as on the chat card.
+        if (event.key === 'Escape' && !isEditableTarget(event.target)) {
+          event.preventDefault()
+          event.stopPropagation()
+          cancel()
+        }
+      }}
+      className="mx-auto w-full max-w-(--chat-content-max-width) px-3 pt-2 pb-4 outline-none sm:px-4"
     >
       <DecisionCard
         card={card}

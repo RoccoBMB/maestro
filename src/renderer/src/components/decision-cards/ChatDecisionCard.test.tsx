@@ -35,6 +35,8 @@ let container: HTMLDivElement
 let root: ReturnType<typeof createRoot>
 beforeEach(() => {
   container = document.createElement('div')
+  // Chat shortcuts only act inside a chat pane.
+  container.dataset.nativeChatRoot = 'true'
   document.body.appendChild(container)
   root = createRoot(container)
 })
@@ -47,6 +49,7 @@ function render(props: {
   onRespond: (response: unknown) => Promise<unknown>
   onCancel?: () => void
   holding?: boolean
+  autoFocus?: boolean
 }): void {
   const card = chatDecisionCard(prompt, 'Claude')
   if (!card) {
@@ -60,7 +63,7 @@ function render(props: {
         holding={props.holding ?? false}
         onRespond={props.onRespond}
         onCancel={props.onCancel ?? (() => {})}
-        autoFocus={false}
+        autoFocus={props.autoFocus ?? false}
       />
     )
   )
@@ -102,6 +105,59 @@ describe('ChatDecisionCard', () => {
     expect(container.querySelector('[role="alert"]')?.textContent).toContain(
       'did not take this answer'
     )
+  })
+
+  it('keeps Skip pressable while an answer is sending, and cancels once', async () => {
+    const onCancel = vi.fn()
+    render({ onRespond: () => new Promise(() => {}), onCancel })
+    await act(async () => button('Use SQLite').click())
+    render({ onRespond: () => new Promise(() => {}), onCancel, holding: true })
+    await act(async () => button('Skip').click())
+    expect(onCancel).toHaveBeenCalledOnce()
+    expect(container.textContent).toContain('Skipping')
+  })
+
+  it('cancels on Escape outside the reply field', async () => {
+    const onCancel = vi.fn()
+    render({ onRespond: async () => ({}), onCancel })
+    const card = container.querySelector<HTMLElement>('[data-slot="chat-decision-card"]')!
+    await act(async () =>
+      card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    )
+    expect(onCancel).toHaveBeenCalledOnce()
+  })
+
+  it('focuses the card, not an action, so an early Enter answers nothing', () => {
+    const onRespond = vi.fn(async () => ({}))
+    render({ onRespond, autoFocus: true })
+    expect(document.activeElement?.getAttribute('data-slot')).toBe('chat-decision-card')
+  })
+
+  it('picks a row with its number key', async () => {
+    const onRespond = vi.fn(async () => ({}))
+    render({ onRespond, autoFocus: true })
+    await act(async () =>
+      document.activeElement?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: '2', bubbles: true })
+      )
+    )
+    await act(async () => button('Use Postgres').click())
+    expect(onRespond).toHaveBeenCalledWith({
+      kind: 'answers',
+      answers: [{ questionId: 'q1', optionIds: ['postgres'] }]
+    })
+  })
+
+  it('leaves approvals to the chat approval card', () => {
+    const approval = {
+      ...prompt,
+      body: {
+        kind: 'approval',
+        title: 'Run rm -rf build',
+        options: [{ id: 'allow', label: 'Allow' }]
+      }
+    } as unknown as StructuredPromptItem
+    expect(chatDecisionCard(approval, 'Claude')).toBeNull()
   })
 
   it('keeps multi-question prompts on the step-by-step chat card', () => {

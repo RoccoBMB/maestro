@@ -32,6 +32,8 @@ export type DecisionAction = {
   requiresSelection?: boolean
   /** Dismisses locally without answering the agent. */
   dismisses?: boolean
+  /** Stays pressable while another action is sending, so a stuck answer can still be cancelled. */
+  staysAvailable?: boolean
 }
 
 export type DecisionOption = {
