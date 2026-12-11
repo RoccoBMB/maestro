@@ -3,11 +3,13 @@
 ## 2026-12-11 — Scope decision cards to Conductor appearance
 
 - The default Dashboard and workspace no longer mount the decision board or floating sheet.
-  The existing `useDocumentAppearance` hook owns the theme attribute.
+  The existing `useDocumentAppearance` hook owns the theme attribute. With appearance off,
+  Dashboard navigation keeps the original agents sidebar state.
 - With Conductor appearance on, the activity header says Dashboard and retains the unread count.
   The light palette in `assets/maestro-appearance.css` adds pink workspace selection and user
   messages, red tab indicators and a shaded composer.
-- To revert, revert `fix(maestro): scope decision cards and align Conductor workspace colors`.
+- To revert, revert `fix(maestro): preserve default Dashboard navigation` and
+  `fix(maestro): scope decision cards and align Conductor workspace colors`.
 
 ## 2026-12-11 — Decision cards: answer waiting agents in place
 
