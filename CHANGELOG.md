@@ -11,7 +11,16 @@
   sessions the host confirmed on this connection are shown.
 - Code: `src/renderer/src/components/decision-cards/`, mounted in `App.tsx`. Fixtures in
   `DecisionCard.fixture.tsx` include richer blocks (metric, facts, command, live compare previews).
-- Revert: revert the `feat(decision-cards)` commits; no settings, schema or profile migration.
+- Cards use a reference style: a tinted panel, full-width option rows, pill buttons that change
+  to "Working…" and then "✓ Answered". New primitive variants are `radio stack/row`,
+  `button surface/decision` and `input pill`.
+- When nothing is selected, the Dashboard's empty pane shows the waiting cards (`NeedsYouBoard`).
+  The pill hides on the Dashboard.
+- Conductor appearance now has a palette: a warm light palette sampled from Conductor
+  (`assets/maestro-appearance.css`), switched on by `MaestroAppearanceRoot` through
+  `data-maestro-appearance`. With it on, the Dashboard keeps the workspaces sidebar and its
+  group labels are in sentence case. Dark mode is unchanged.
+- Revert: revert the `feat(decision-cards)` and `feat(maestro)` commits; no settings, schema or profile migration.
 
 ## 2026-11-12 — Ship: Maestro parity build on `rocco/core`
 
