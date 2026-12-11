@@ -21605,6 +21605,30 @@
       },
       "nextUnread": "Next unread",
       "myWorkspaces": "My workspaces"
+    },
+    "decision-cards": {
+      "openChat": "Open chat",
+      "sent": "Sent",
+      "recommended": "Recommended",
+      "nothingNeedsYou": "Nothing needs you",
+      "agentsNeedYou_one": "{{count}} agent needs you",
+      "agentsNeedYou_other": "{{count}} agents need you",
+      "sheetTitle": "Needs you",
+      "sheetDescription": "Answer here. The agent keeps going without you opening its chat.",
+      "empty": "No agent is waiting on you.",
+      "needsAnswer": "Pick an option or write an answer.",
+      "notTaken": "The agent did not take this answer. Open the chat to answer there.",
+      "sentTo": "sent to {{agent}}",
+      "multiPart_one": "{{agent}} asked a multi-part question. Open the chat to answer.",
+      "multiPart_other": "{{agent}} asked {{count}} multi-part questions. Open the chat to answer.",
+      "notNow": "Not now",
+      "hiding": "Hiding",
+      "hidden": "Hidden here",
+      "sending": "Sending",
+      "sendCount": "Send {count}",
+      "useChoice": "Use {choice}",
+      "answered": "Answered",
+      "replyPlaceholder": "Or write your own answer…"
     }
   },
   "dashboardPopout": {
