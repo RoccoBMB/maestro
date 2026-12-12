@@ -58,7 +58,10 @@ export function MaestroTopBar() {
   }
   const git = repo && isGitRepoKind(repo) && !worktree.id.startsWith('folder:')
   const identity = getWorktreeGitIdentityDisplay(worktree)
-  const branch = identity?.kind === 'branch' ? identity.branchName : 'Detached HEAD'
+  const branch =
+    identity?.kind === 'branch'
+      ? identity.branchName
+      : translate('components.maestro.detachedHead', 'Detached HEAD')
   return (
     <div
       className="flex min-w-0 shrink-0 items-center gap-2 border-b border-border bg-background px-3 py-2"
@@ -67,10 +70,16 @@ export function MaestroTopBar() {
     >
       <div className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted-foreground">
         {appearance && <RepoIconGlyph repoIcon={repo?.repoIcon} className="size-4 shrink-0" />}
-        <span className="truncate">
-          {repo?.displayName === '~' || !repo ? basename(worktree.path) : repo.displayName}
-        </span>
-        {git && (
+        {appearance ? (
+          <span className="truncate font-medium text-foreground" title={repo?.displayName}>
+            {worktree.displayName === '~' ? basename(worktree.path) : worktree.displayName}
+          </span>
+        ) : (
+          <span className="truncate">
+            {repo?.displayName === '~' || !repo ? basename(worktree.path) : repo.displayName}
+          </span>
+        )}
+        {!appearance && git && (
           <>
             <ChevronRight className="size-3 shrink-0" />
             <GitBranch className="size-3 shrink-0" />
@@ -100,9 +109,12 @@ export function MaestroTopBar() {
         </WorktreeContextMenu>
       </div>
       {appearance && git && (
-        <span className="hidden min-w-0 max-w-48 items-center gap-1 truncate text-xs text-muted-foreground sm:inline-flex">
+        <span
+          className="inline-flex min-w-0 max-w-48 items-center gap-1 text-xs text-muted-foreground"
+          title={branch}
+        >
           <GitBranch className="size-3.5 shrink-0" />
-          {branch}
+          <span className="truncate">{branch}</span>
         </span>
       )}
       <MaestroOpenIn worktree={worktree} repo={repo} />

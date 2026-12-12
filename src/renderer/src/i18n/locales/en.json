@@ -21608,7 +21608,14 @@
       "fileTools": "File tree options",
       "sections": "Sections",
       "codeChanges": "Code changes",
-      "publishedArtifacts": "Published artifacts"
+      "publishedArtifacts": "Published artifacts",
+      "openArtifactFailed": "Could not open {{file}}",
+      "backToArtifacts": "← Artifacts / {{name}}",
+      "artifactReadFailed": "Could not load workspace artifacts.",
+      "noVersions": "No saved versions.",
+      "versionNumber": "Version {{number}}",
+      "versions": "Versions",
+      "detachedHead": "Detached HEAD"
     },
     "decision-cards": {
       "openChat": "Open chat",

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-12 — Workspace artifact history, terminal startup and dark appearance
+
+- With Conductor appearance enabled, the Artifacts panel lists workspace documents from
+  Quick Open history and opens saved HTML revisions under `.context/artifacts` in the editor.
+- The terminal dock reuses its own restored shell or starts one after the active local
+  workspace has loaded a main tab. Remote and empty workspaces keep manual startup.
+- Added a warm dark palette, a workspace-first header with the branch at right, and grouped
+  composer actions. The terminal keeps the user's own color scheme.
+- Revert `feat(maestro): restore dock terminals and browse workspace artifact history`.
+  No settings migration is required.
+
 ## 2026-12-12 — Workspace sections and right panel
 
 - Conductor appearance keeps Done, In review, In progress, Backlog and Canceled visible even

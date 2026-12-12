@@ -1,6 +1,6 @@
 /*
  * Conductor appearance, light theme: warm paper surfaces in place of Orca's neutral greys.
- * Values were sampled from Conductor's light UI. Dark keeps Orca's palette (no reference yet).
+ * Light colors were sampled from Conductor. Dark adapts the same tones to the dark surfaces.
  * Scoped to the root attribute that useDocumentAppearance sets while the appearance is on.
  */
 :root[data-maestro-appearance].light {
@@ -104,4 +104,51 @@
   [data-maestro-section-heading]
   > button {
   color: var(--sidebar-foreground);
+}
+
+:root.dark[data-maestro-appearance] {
+  --background: var(--maestro-warm-surface-dark);
+  --editor-surface: color-mix(in srgb, var(--background) 90%, black);
+  --foreground: var(--primary);
+  --card: color-mix(in srgb, var(--background) 95%, var(--foreground));
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --floating-surface: color-mix(in srgb, var(--card) 94%, transparent);
+  --secondary: color-mix(in srgb, var(--background) 89%, var(--foreground));
+  --secondary-foreground: var(--foreground);
+  --muted: color-mix(in srgb, var(--background) 92%, var(--foreground));
+  --muted-foreground: color-mix(in srgb, var(--foreground) 68%, var(--background));
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --border: color-mix(in srgb, var(--foreground) 14%, var(--background));
+  --input: var(--border);
+  --ring: color-mix(in srgb, #c7524b 68%, var(--foreground));
+  --tab-active-indicator: var(--ring);
+  --sidebar: var(--editor-surface);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: color-mix(in srgb, var(--ring) 26%, var(--sidebar));
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --worktree-sidebar: var(--sidebar);
+  --worktree-sidebar-foreground: var(--foreground);
+  --worktree-sidebar-active: var(--sidebar-accent);
+  --worktree-sidebar-active-border: transparent;
+  --worktree-sidebar-accent: var(--sidebar-accent);
+  --worktree-sidebar-accent-foreground: var(--foreground);
+  --worktree-sidebar-border: var(--border);
+  --worktree-sidebar-ring: var(--ring);
+  --maestro-user-surface-dark: color-mix(in srgb, var(--ring) 17%, var(--background));
+}
+
+:root.dark[data-maestro-appearance] .native-chat-appearance:not([data-native-chat-scheme='light']) {
+  --chat-composer-surface: var(--muted);
+}
+:root[data-maestro-appearance] .native-chat-composer-card {
+  border-color: transparent;
+  box-shadow: none;
+  border-radius: var(--radius-2xl);
 }

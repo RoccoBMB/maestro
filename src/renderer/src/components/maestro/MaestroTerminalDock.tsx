@@ -1,5 +1,9 @@
 import { getWorktreeHostIdentity } from '../../../../shared/worktree/host-qualified-identity'
 import { useEffect, useState } from 'react'
+import { createNonSecureContextUuid } from '../../../../shared/non-secure-context-uuid'
+import { isPairedWebClientWindow } from '@/lib/desktop-window-chrome'
+import { hasWorktreeSleepIntent } from '@/lib/worktree-sleep-intent'
+import { resolveWorktreeOperationRoute } from '@/lib/worktree-operation-route'
 import { ChevronDown, Plus } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { useActiveWorktree } from '@/store/workspaces/selection/use-selected-worktree'
@@ -9,21 +13,77 @@ import { TabBarQuickCommandsButton } from '../tab-bar/TabBarQuickCommandsButton'
 import { useMaestroTerminalDock } from './maestro-terminal-dock'
 import { translate } from '@/i18n/i18n'
 
+const dockPrefix = 'maestro-dock-'
+
+function createDockTerminal(
+  worktreeId: string,
+  workspaceKey: string,
+  automatic: boolean,
+  local: boolean
+) {
+  const shell = useAppStore.getState().createTab(worktreeId, undefined, undefined, {
+    ...(local ? { id: dockPrefix + createNonSecureContextUuid() } : {}),
+    activate: false,
+    recordInteraction: !automatic
+  })
+  useMaestroTerminalDock.getState().select(workspaceKey, shell.id)
+}
+
 export function MaestroTerminalDock() {
   const worktree = useActiveWorktree()
   const [tab, setTab] = useState<'setup' | 'run' | 'terminal'>('terminal')
-  const [selected, setSelected] = useState<Record<string, string>>({})
   const [target, setTarget] = useState<HTMLDivElement | null>(null)
   const [collapsed, setCollapsed] = useState(false)
   const worktreeId = worktree?.id ?? ''
   const workspaceKey = worktree ? getWorktreeHostIdentity(worktree) : ''
-  const tabId = selected[workspaceKey]
+  const tabId = useMaestroTerminalDock((s) => s.selected[workspaceKey])
+  const ready = useAppStore(
+    (s) =>
+      s.workspaceSessionReady &&
+      s.activeView === 'terminal' &&
+      s.activeWorktreeId === worktreeId &&
+      s.groupsByWorktree[worktreeId]?.some(
+        (group) => group.id === s.activeGroupIdByWorktree[worktreeId] && Boolean(group.activeTabId)
+      )
+  )
+  const local = worktree?.hostId === 'local' && !worktree.runtimeOwnerEnvironmentId
+  const canStart =
+    ready &&
+    local &&
+    !worktree?.isArchived &&
+    !worktree?.isBare &&
+    !collapsed &&
+    tab === 'terminal' &&
+    !isPairedWebClientWindow()
+  const exists = useAppStore(
+    (s) => s.tabsByWorktree[worktreeId]?.some((entry) => entry.id === tabId) ?? false
+  )
+  useEffect(() => {
+    if (!canStart || exists || hasWorktreeSleepIntent(worktreeId)) {
+      return
+    }
+    const dock = useMaestroTerminalDock.getState()
+    const state = useAppStore.getState()
+    const selected = dock.selected[workspaceKey]
+    if (selected && state.tabsByWorktree[worktreeId]?.some((entry) => entry.id === selected)) {
+      return
+    }
+    const route = resolveWorktreeOperationRoute(state, worktreeId)
+    if (route?.executionHostId !== 'local' || route.runtimeEnvironmentId) {
+      return
+    }
+    const restored = state.tabsByWorktree[worktreeId]?.findLast((entry) =>
+      entry.id.startsWith(dockPrefix)
+    )
+    if (restored) {
+      dock.select(workspaceKey, restored.id)
+    } else if (!selected) {
+      createDockTerminal(worktreeId, workspaceKey, true, local)
+    }
+  }, [canStart, exists, local, workspaceKey, worktreeId])
   const [focusedWorkspace, setFocusedWorkspace] = useState<string | null>(null)
   const inWorkspace = useAppStore((s) =>
     Boolean(tabId && s.groupsByWorktree[worktreeId]?.some((group) => group.activeTabId === tabId))
-  )
-  const exists = useAppStore(
-    (s) => s.tabsByWorktree[worktreeId]?.some((entry) => entry.id === tabId) ?? false
   )
   const leaf = useAppStore((s) => (tabId ? s.terminalLayoutsByTabId[tabId]?.activeLeafId : null))
   const groupId = useAppStore((s) => s.activeGroupIdByWorktree[worktreeId])
@@ -62,9 +122,7 @@ export function MaestroTerminalDock() {
     return null
   }
   const openTerminal = () => {
-    const state = useAppStore.getState()
-    const shell = state.createTab(worktreeId, undefined, undefined, { activate: false })
-    setSelected((current) => ({ ...current, [workspaceKey]: shell.id }))
+    createDockTerminal(worktreeId, workspaceKey, false, local)
     setCollapsed(false)
     setTab('terminal')
   }
@@ -136,7 +194,7 @@ export function MaestroTerminalDock() {
         <div className="relative min-h-0 flex-1 overflow-hidden">
           <div
             ref={setTarget}
-            className={tab === 'terminal' && exists && !inWorkspace ? 'absolute inset-0' : 'hidden'}
+            className={tab === 'terminal' && exists && !inWorkspace ? 'absolute inset-2' : 'hidden'}
           />
           {tab === 'terminal' && (!exists || inWorkspace) && (
             <div className="p-3">

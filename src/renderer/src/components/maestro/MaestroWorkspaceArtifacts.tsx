@@ -1,4 +1,7 @@
-import { Files, FileText, GitCompare, Library } from 'lucide-react'
+import { Files, GitCompare, Library } from 'lucide-react'
+import { useActiveWorktree } from '@/store/workspaces/selection/use-selected-worktree'
+import { getWorktreeHostIdentity } from '../../../../shared/worktree/host-qualified-identity'
+import { MaestroArtifactHistory } from './MaestroArtifactHistory'
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
@@ -9,9 +12,7 @@ export function MaestroWorkspaceArtifacts({
   hasChangesPanel
 }: Pick<RightSidebarTabRouting, 'selectActivityTab'> & { hasChangesPanel: boolean }) {
   useUiLanguageRevision()
-  const id = useAppStore((s) => s.activeWorktreeId)
-  const files = useAppStore((s) => s.openFiles)
-  const setActiveFile = useAppStore((s) => s.setActiveFile)
+  const worktree = useActiveWorktree()
   const library = useAppStore((s) => s.settings?.showArtifactsButton === true)
   const openLibrary = useAppStore((s) => s.openArtifactsPage)
   const tile =
@@ -34,25 +35,13 @@ export function MaestroWorkspaceArtifacts({
           {translate('components.maestro.publishedArtifacts', 'Published artifacts')}
         </button>
       )}
-      {id &&
-        files
-          .filter(
-            (file) =>
-              file.worktreeId === id &&
-              file.mode === 'edit' &&
-              /\.(mdx?|html?|pdf|png|jpe?g|webp|svg)$/i.test(file.relativePath)
-          )
-          .map((file) => (
-            <button
-              className={tile}
-              key={file.id}
-              title={file.relativePath}
-              onClick={() => setActiveFile(file.id, id)}
-            >
-              <FileText className="size-7" />
-              <span className="w-full truncate">{file.relativePath}</span>
-            </button>
-          ))}
+      {worktree && (
+        <MaestroArtifactHistory
+          key={getWorktreeHostIdentity(worktree)}
+          worktree={worktree}
+          tile={tile}
+        />
+      )}
     </div>
   )
 }

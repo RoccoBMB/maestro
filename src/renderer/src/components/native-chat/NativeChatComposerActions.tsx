@@ -340,7 +340,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
         conductor
           ? [
               ...right.filter((item) => item.id === 'model'),
-              ...left.filter((item) => item.id !== 'attach')
+              ...left.filter((item) => item.id !== 'attach' && item.id !== 'permissions')
             ]
           : left
       }
@@ -348,6 +348,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
       right={
         conductor
           ? [
+              ...left.filter((item) => item.id === 'permissions'),
               ...right.filter((item) => item.id !== 'model' && item.id !== 'dictation'),
               ...left.filter((item) => item.id === 'attach'),
               ...right.filter((item) => item.id === 'dictation')

@@ -3867,7 +3867,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 :root.dark[data-maestro-appearance] {
   --maestro-warm-surface: var(--maestro-warm-surface-dark);
   --maestro-user-surface: var(--maestro-user-surface-dark);
-  --maestro-status-done: oklch(0.75 0.06 50);
+  --maestro-status-done: var(--ring);
   --primary: oklch(0.92 0.008 75);
   --primary-foreground: oklch(0.19 0.004 75);
 }
@@ -3971,6 +3971,7 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 }
 :root[data-maestro-appearance] [data-maestro-topbar] {
   min-height: 38px;
+  padding-block: 4px;
 }
 :root[data-maestro-appearance] [data-maestro-topbar] > div:first-child {
   font-size: var(--text-sm);
