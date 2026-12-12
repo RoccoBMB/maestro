@@ -21604,7 +21604,11 @@
         "statusBar": "Bottom status bar and usage meters"
       },
       "nextUnread": "Next unread",
-      "myWorkspaces": "My workspaces"
+      "myWorkspaces": "My workspaces",
+      "fileTools": "File tree options",
+      "sections": "Sections",
+      "codeChanges": "Code changes",
+      "publishedArtifacts": "Published artifacts"
     },
     "decision-cards": {
       "openChat": "Open chat",

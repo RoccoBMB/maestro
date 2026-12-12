@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest'
+import type { Worktree } from '../../../../shared/worktree/types'
 import { referenceWorkspace } from '../sidebar/workspace-card/review/workspace-reference-fixtures.test-support'
+import { maestroWorkspaceStatus } from './maestro-workspace-status'
 import { buildMaestroSidebarGroups } from './maestro-sidebar-groups'
 
 it('places each host copy once, with custom assignment taking precedence over status', () => {
@@ -59,5 +61,40 @@ it('projects 500 workspaces across 100 collapsed custom sections', () => {
     'workspace-299',
     'workspace-399',
     'workspace-499'
+  ])
+})
+
+it('keeps every Conductor drop target and moves unassigned workspaces when status changes', () => {
+  const rows: Worktree[] = [
+    { ...referenceWorkspace, id: 'task', hostId: 'local' },
+    { ...referenceWorkspace, id: 'pinned', hostId: 'local' }
+  ]
+  const project = (smartTier: 'working' | 'needs-you') =>
+    buildMaestroSidebarGroups(
+      rows,
+      {
+        sections: [{ id: 'today', name: 'Today', emoji: '', collapsed: false }],
+        workspaceSections: { 'local|pinned': 'today' }
+      },
+      (row) =>
+        maestroWorkspaceStatus({ ...row, workspaceStatus: 'in-progress', smartTier }, null, {}),
+      true
+    ).map((group) => [group.key, group.items.map((row) => row.id)])
+
+  expect(project('working')).toEqual([
+    ['today', ['pinned']],
+    ['completed', []],
+    ['in-review', []],
+    ['in-progress', ['task']],
+    ['todo', []],
+    ['canceled', []]
+  ])
+  expect(project('needs-you')).toEqual([
+    ['today', ['pinned']],
+    ['completed', []],
+    ['in-review', ['task']],
+    ['in-progress', []],
+    ['todo', []],
+    ['canceled', []]
   ])
 })

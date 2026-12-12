@@ -3934,13 +3934,14 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
   flex-shrink: 0;
 }
 :root[data-maestro-appearance] .maestro-status-glyph[data-status='completed'] {
-  background: var(--maestro-status-done);
-  border-color: var(--maestro-status-done);
-  color: var(--background);
+  border: none;
+  color: var(--maestro-status-done);
+  align-items: center;
+  justify-content: center;
 }
 :root[data-maestro-appearance] .maestro-status-glyph[data-status='completed']::after {
   content: '✓';
-  font-size: 10px;
+  font-size: var(--text-sm);
   line-height: 10px;
 }
 :root[data-maestro-appearance] .maestro-status-glyph[data-status='in-review'] {

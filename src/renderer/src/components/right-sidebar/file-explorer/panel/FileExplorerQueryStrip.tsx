@@ -34,6 +34,7 @@ export function FileExplorerQueryStrip({
   return (
     <div
       ref={stripRef}
+      data-explorer-queries=""
       className="border-b border-border px-2 py-2"
       onPointerDownCapture={(event) => {
         if (

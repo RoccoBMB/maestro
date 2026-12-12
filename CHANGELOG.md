@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-12 — Workspace sections and right panel
+
+- Conductor appearance keeps Done, In review, In progress, Backlog and Canceled visible even
+  when empty. The Maestro sidebar places named sections first. Drag a workspace or use its
+  context menu to assign it. Automatic clears the assignment and resumes status grouping.
+- The right panel opens directly onto the file tree in All files. Separate controls expose tree
+  options, content search and filename filtering. Artifacts links to changes, files and open
+  documents, with a library shortcut when enabled. Review opens checks. The terminal dock
+  starts at half height and stays resizable.
+- Revert `feat(maestro): align workspace sections and the right panel with Conductor`.
+  Existing section and status preferences need no migration.
+
 ## 2026-12-11 — Scope decision cards to Conductor appearance
 
 - The default Dashboard and workspace no longer mount the decision board or floating sheet.

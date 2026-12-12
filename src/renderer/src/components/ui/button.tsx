@@ -19,6 +19,10 @@ const buttonVariants = cva(
         'orchestration-tab': `${outlineButtonClasses} border-(--crew-border) bg-(--crew-surface) text-card-foreground shadow-floating dark:border-(--crew-border) dark:bg-(--crew-surface) dark:hover:bg-accent dark:hover:text-accent-foreground`,
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
+        'workspace-tab':
+          'font-normal text-foreground/75 hover:bg-accent aria-pressed:bg-sidebar-accent aria-pressed:text-sidebar-accent-foreground',
+        'workspace-review':
+          'font-normal text-(--maestro-status-done) hover:bg-accent aria-pressed:bg-sidebar-accent',
         sidebar:
           'justify-start font-normal text-muted-foreground hover:bg-worktree-sidebar-accent hover:text-worktree-sidebar-accent-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
@@ -37,6 +41,7 @@ const buttonVariants = cva(
       size: {
         default: 'h-9 px-4 py-2 has-[>svg]:px-3',
         xs: "h-6 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
+        'panel-tab': 'h-6 gap-1 rounded-md px-1.5 text-xs',
         inline: 'h-6 gap-1 px-0 has-[>svg]:px-0',
         sm: 'h-8 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5',
         menu: 'h-8 gap-2 px-2 py-1.5 text-xs leading-5',
