@@ -3,6 +3,7 @@ import { MessageSquareText, TerminalSquare } from 'lucide-react'
 import { AgentTypeIcon } from '@/lib/agent-type-icon'
 import { cn } from '@/lib/utils'
 import { translate } from '@/i18n/i18n'
+import { NeedsYouBoard } from '../decision-cards/NeedsYouBoard'
 import { EventRepoBadge, ThreadAgentStateIndicator } from './activity-thread-controls'
 import type { ActivityTerminalPortalSlotId, AgentPaneThread } from './activity-thread-types'
 
@@ -135,25 +136,29 @@ export function ActivityThreadDetailPane({
           })()}
         </div>
       ) : (
-        <div className="flex h-full min-h-[240px] flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
-          {visibleThreadCount === 0 ? (
-            <>
-              <MessageSquareText className="size-7" />
-              {translate(
-                'auto.components.activity.ActivityPrototypePage.e3db9892f6',
-                'No activity yet.'
+        <NeedsYouBoard
+          fallback={
+            <div className="flex h-full min-h-[240px] flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
+              {visibleThreadCount === 0 ? (
+                <>
+                  <MessageSquareText className="size-7" />
+                  {translate(
+                    'auto.components.activity.ActivityPrototypePage.e3db9892f6',
+                    'No activity yet.'
+                  )}
+                </>
+              ) : (
+                <>
+                  <TerminalSquare className="size-7" />
+                  {translate(
+                    'auto.components.activity.ActivityPrototypePage.cf780197a1',
+                    'Select an agent to view its activity'
+                  )}
+                </>
               )}
-            </>
-          ) : (
-            <>
-              <TerminalSquare className="size-7" />
-              {translate(
-                'auto.components.activity.ActivityPrototypePage.cf780197a1',
-                'Select an agent to view its activity'
-              )}
-            </>
-          )}
-        </div>
+            </div>
+          }
+        />
       )}
     </section>
   )

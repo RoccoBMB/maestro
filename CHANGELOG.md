@@ -1,5 +1,79 @@
 # Changelog
 
+## 2026-12-12 — Live terminal decisions, artifact previews and tab sizing
+
+- With Conductor appearance on, **Show live chat** lets a waiting terminal agent
+  keep its session. Answer a single question from the card, retry a failed delivery
+  or collapse it without losing a selection. Approvals, multi-question prompts and
+  specialized terminal selectors retain their existing controls.
+- The Artifacts panel refreshes visible thumbnails from disk. Open current HTML
+  and numbered versions in the browser or use the code button to edit source.
+- The tab strip sizes tabs to their labels. Switching to a waiting chat hands
+  keyboard focus to the card so number shortcuts work immediately.
+- Revert `feat(maestro): preview artifacts and answer live terminal prompts`.
+  No profile migration is required.
+
+## 2026-12-12 — Workspace artifact history, terminal startup and dark appearance
+
+- With Conductor appearance enabled, the Artifacts panel lists workspace documents from
+  Quick Open history and opens saved HTML revisions under `.context/artifacts` in the editor.
+- The terminal dock reuses its own restored shell or starts one after the active local
+  workspace has loaded a main tab. Remote and empty workspaces keep manual startup.
+- Added a warm dark palette, a workspace-first header with the branch at right, and grouped
+  composer actions. The terminal keeps the user's own color scheme.
+- Revert `feat(maestro): restore dock terminals and browse workspace artifact history`.
+  No settings migration is required.
+
+## 2026-12-12 — Workspace sections and right panel
+
+- Conductor appearance keeps Done, In review, In progress, Backlog and Canceled visible even
+  when empty. The Maestro sidebar places named sections first. Drag a workspace or use its
+  context menu to assign it. Automatic clears the assignment and resumes status grouping.
+- The right panel opens directly onto the file tree in All files. Separate controls expose tree
+  options, content search and filename filtering. Artifacts links to changes, files and open
+  documents, with a library shortcut when enabled. Review opens checks. The terminal dock
+  starts at half height and stays resizable.
+- Revert `feat(maestro): align workspace sections and the right panel with Conductor`.
+  Existing section and status preferences need no migration.
+
+## 2026-12-11 — Scope decision cards to Conductor appearance
+
+- The default Dashboard and workspace no longer mount the decision board or floating sheet.
+  The existing `useDocumentAppearance` hook owns the theme attribute. With appearance off,
+  Dashboard navigation keeps the original agents sidebar state.
+- With Conductor appearance on, the activity header says Dashboard and retains the unread count.
+  The light palette in `assets/maestro-appearance.css` adds pink workspace selection and user
+  messages, red tab indicators and a shaded composer.
+- To revert, revert `fix(maestro): preserve default Dashboard navigation` and
+  `fix(maestro): scope decision cards and align Conductor workspace colors`.
+
+## 2026-12-11 — Decision cards: answer waiting agents in place
+
+- A "N agents need you" pill (bottom right) opens a **Needs you** sheet. Every agent waiting on
+  the person shows as a self-contained decision card, answered without opening its chat.
+- Cards cover single-question AskUserQuestion prompts (options, checklist, free text; Claude's
+  "(Recommended)" pick is pre-selected) and tool approvals (provider order, inside `SecuritySurface`).
+  Multi-part questions link to the chat. Answers go through the chat's own prompt-response path.
+- Sessions come from the status feed for this machine and every reachable remote host; only
+  sessions the host confirmed on this connection are shown.
+- Code: `src/renderer/src/components/decision-cards/`, mounted in `App.tsx`. Fixtures in
+  `DecisionCard.fixture.tsx` include richer blocks (metric, facts, command, live compare previews).
+- Cards use a reference style: a tinted panel, full-width option rows, pill buttons that change
+  to "Working…" and then "✓ Answered". New primitive variants are `radio stack/row`,
+  `button surface/decision` and `input pill`.
+- When nothing is selected, the Dashboard's empty pane shows the waiting cards (`NeedsYouBoard`).
+  The pill hides on the Dashboard.
+- Conductor appearance now has a palette: a warm light palette sampled from Conductor
+  (`assets/maestro-appearance.css`), switched on by `useDocumentAppearance` through
+  `data-maestro-appearance`. With it on, the Dashboard keeps the workspaces sidebar and its
+  group labels are in sentence case. Dark mode is unchanged.
+- With Conductor appearance on, a chat's single question shows as a decision card in place of the
+  composer (`ChatDecisionCard`, chosen in `NativeChatStructuredPromptCard`). Keys 1–9 pick a row;
+  Skip and Escape cancel the prompt, and Skip stays available while an answer is sending.
+  Approvals, multi-question prompts, prompts this build cannot answer and the default appearance
+  keep the old chat cards, so approval guards (newer subjects, plans, blocked paths) are unchanged.
+- Revert: revert the `feat(decision-cards)` and `feat(maestro)` commits; no settings, schema or profile migration.
+
 ## 2026-11-12 — Ship: Maestro parity build on `rocco/core`
 
 - `rocco/core` now fast-forwards to `rocco/parity`, which contains the Conductor appearance, Maestro naming and parity

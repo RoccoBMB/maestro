@@ -63,7 +63,10 @@ export function FileExplorerToolbar({
   onToggleDotfiles
 }: FileExplorerToolbarProps): React.JSX.Element {
   return (
-    <div className="flex h-8 min-h-8 items-center gap-2 border-b border-border px-2">
+    <div
+      data-explorer-toolbar=""
+      className="flex h-8 min-h-8 items-center gap-2 border-b border-border px-2"
+    >
       <span
         className="min-w-0 flex-1 truncate text-xs font-medium text-foreground"
         title={repoName}

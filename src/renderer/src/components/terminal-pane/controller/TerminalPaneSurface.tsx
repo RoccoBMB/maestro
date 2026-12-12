@@ -134,7 +134,6 @@ export function TerminalPaneSurface({
     worktreeId,
     activePaneRuntimeEnvironmentId
   )
-
   return (
     <>
       <div
@@ -367,6 +366,7 @@ export function TerminalPaneSurface({
         managerRef={managerRef}
         paneTransportsRef={paneTransportsRef}
         canShowTerminal={activePaneIsChatLeaf}
+        canShowChat={controller.activePaneCanShowChat}
         onShowTerminal={handleToggleNativeChat}
         canResumeInNewNativeChat={activePaneCanResumeInChat}
         canContinueAgentSessionInNewSession={activePaneCanContinueInNewSession}

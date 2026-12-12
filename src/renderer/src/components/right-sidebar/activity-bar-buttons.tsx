@@ -1,5 +1,5 @@
 import React from 'react'
-import { MoreHorizontal } from 'lucide-react'
+import { ChevronRight, MoreHorizontal } from 'lucide-react'
 import type { ActiveRightSidebarTab } from '../../../../shared/ui-chrome-types'
 import type { CheckStatus as CoarseCheckStatus } from '../../../../shared/github/pull-request-types'
 type CheckStatus = CoarseCheckStatus | 'cancelled'
@@ -51,11 +51,13 @@ export function TopActivityOverflowMenu({
   items,
   activeTab,
   onSelect,
+  compact,
   checksStatus
 }: {
   items: ActivityBarItem[]
   activeTab: ActiveRightSidebarTab
   onSelect: (tab: ActiveRightSidebarTab) => void
+  compact?: boolean
   checksStatus?: CheckStatus | null
 }): React.JSX.Element {
   const hiddenChecksStatus =
@@ -77,6 +79,7 @@ export function TopActivityOverflowMenu({
           type="button"
           className={cn(
             'relative flex h-[36px] w-8 shrink-0 items-center justify-center text-muted-foreground/60 transition-colors hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+            compact && 'w-5',
             RIGHT_SIDEBAR_HEADER_NO_DRAG_CLASS_NAME
           )}
           aria-label={
@@ -87,7 +90,7 @@ export function TopActivityOverflowMenu({
                 : moreTabsLabel
           }
         >
-          <MoreHorizontal size={16} />
+          {compact ? <ChevronRight size={14} /> : <MoreHorizontal size={16} />}
           {hiddenItemStatus && (
             <div
               className={cn(

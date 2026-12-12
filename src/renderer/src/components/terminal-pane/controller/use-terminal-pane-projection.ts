@@ -90,6 +90,7 @@ export function useTerminalPaneProjection(controller: TerminalPaneMobileControll
     activePaneCanContinueInNewSession,
     contextMenuCanContinueInNewSession,
     activePaneCanResumeInChat,
+    activePaneCanShowChat,
     contextMenuCanToggleChat,
     contextMenuIsChatView,
     handleContextMenuToggleNativeChat
@@ -143,6 +144,7 @@ export function useTerminalPaneProjection(controller: TerminalPaneMobileControll
     activePaneCanContinueInNewSession,
     contextMenuCanContinueInNewSession,
     activePaneCanResumeInChat,
+    activePaneCanShowChat,
     contextMenuCanToggleChat,
     contextMenuIsChatView,
     handleContextMenuToggleNativeChat

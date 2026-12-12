@@ -1,6 +1,5 @@
 import { basename } from '@/lib/path'
 import { conductorAppearanceEnabled } from '../../../../shared/maestro-settings'
-import { GitBranch } from 'lucide-react'
 import { RepoIconGlyph } from '@/components/repo/repo-icon'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { useShallow } from 'zustand/react/shallow'
@@ -108,7 +107,7 @@ export function MaestroWorkspaceRow({
           appearance ? (
             <>
               <RepoIconGlyph repoIcon={repo?.repoIcon} className="size-4 shrink-0" />
-              <GitBranch className="size-3.5 shrink-0 text-muted-foreground" />
+              <span className="maestro-workspace-grip" aria-hidden />
             </>
           ) : undefined
         }

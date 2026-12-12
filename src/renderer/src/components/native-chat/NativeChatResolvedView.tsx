@@ -20,10 +20,8 @@ import { useNativeChatFontSize } from './appearance/use-native-chat-font-size'
 import { useNativeChatFind } from './use-native-chat-find'
 import { NativeChatFindBar } from './NativeChatFindBar'
 import { useNativeChatCanSend } from './host-access/use-native-chat-can-send'
-import { NativeChatInteractiveCard } from './prompts/NativeChatInteractiveCard'
-import { nativeChatAskRequiresTerminal } from '../../../../shared/native-chat/native-chat-agent-support'
+import { NativeChatTerminalPrompt } from './prompts/NativeChatTerminalPrompt'
 import { useNativeChatTerminalPromptCard } from './prompts/use-native-chat-interactive-prompt-card'
-import { NativeChatPromptStrip } from './prompts/NativeChatPromptCollapse'
 import { NativeChatEmptyState } from './host-access/NativeChatEmptyState'
 import { useNativeChatInteractiveSend } from './use-native-chat-interactive-send'
 import { shouldClearNativeChatWorkingSuppression } from '../../../../shared/native-chat/native-chat-working-suppression'
@@ -179,11 +177,7 @@ export function NativeChatResolvedView({
         : new Map([...(launchPromptDeliveryNotices ?? []), ...delivery.notices]),
     [launchPromptDeliveryNotices, delivery.notices]
   )
-  const {
-    promptCard,
-    presentation: promptCardPresentation,
-    actionKey
-  } = useNativeChatTerminalPromptCard({
+  const terminalPrompt = useNativeChatTerminalPromptCard({
     paneKey,
     targetPtyId,
     runtimeEnvironmentId,
@@ -194,8 +188,7 @@ export function NativeChatResolvedView({
     transcriptSettled: session.readPhase === 'ready',
     canSend
   })
-  const { card: shownPromptCard, collapsedCard } = promptCardPresentation
-  const mountedPromptCard = shownPromptCard ?? collapsedCard
+  const shownPromptCard = terminalPrompt.presentation.card
   const composerReady = shownPromptCard === null && targetPtyId !== null && canSend
   const rootInput = useNativeChatRootInputRouting({
     tabId: terminalTabId,
@@ -267,7 +260,7 @@ export function NativeChatResolvedView({
     working: liveWorking,
     hookAwaitingInput: session.hookAwaitingInput === true,
     interrupted: workingInterrupted,
-    hasPromptCard: promptCard !== null
+    hasPromptCard: terminalPrompt.promptCard !== null
   })
   const turnTiming = useNativeChatTerminalTurnTiming(paneKey, session.messages, turnActive)
   useRecheckNativeChatFileLinksWhenTurnEnds(turnActive)
@@ -360,25 +353,14 @@ export function NativeChatResolvedView({
           />
         )}
       </NativeChatCrewFrame>
-      {/* A collapsed card stays mounted but hidden, so a partly answered question survives. */}
-      {mountedPromptCard ? (
-        <div hidden={collapsedCard !== null} inert={collapsedCard !== null} className="contents">
-          <NativeChatInteractiveCard
-            key={actionKey}
-            card={mountedPromptCard}
-            send={interactiveSend}
-            requiresTerminal={nativeChatAskRequiresTerminal(agent)}
-            onAnswerInTerminal={onSwitchToTerminal}
-            onDismiss={promptCardPresentation.dismiss}
-            onCollapse={promptCardPresentation.collapse}
-            shouldFocus={shownPromptCard !== null && isVisible && isFocusedGroup}
-            answerInputRef={questionAnswerInputRef}
-          />
-        </div>
-      ) : null}
-      {collapsedCard ? (
-        <NativeChatPromptStrip card={collapsedCard} onExpand={promptCardPresentation.expand} />
-      ) : null}
+      <NativeChatTerminalPrompt
+        prompt={terminalPrompt}
+        agent={agent}
+        send={interactiveSend}
+        onAnswerInTerminal={onSwitchToTerminal}
+        shouldFocus={isVisible && isFocusedGroup}
+        answerInputRef={questionAnswerInputRef}
+      />
       {/* Honor mobile PTY ownership; retain the hidden composer’s state but detach its ref from typing, paste and focus routes. */}
       <div hidden={shownPromptCard !== null} className="contents">
         <NativeChatComposer

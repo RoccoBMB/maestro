@@ -1,7 +1,7 @@
 import { nativeChatAskDismissKey } from '../../../../../shared/native-chat/input/native-chat-ask-dismiss-key'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { InteractivePromptCard } from '../../../../../shared/native-chat/input/native-chat-interactive-prompt'
-import { NativeChatQuestionCard } from './NativeChatQuestionCard'
+import { TerminalQuestionCard } from '../../decision-cards/TerminalQuestionCard'
 import { NativeChatApprovalCard } from './NativeChatApprovalCard'
 import type { NativeChatInteractiveSend } from '../use-native-chat-interactive-send'
 import { Button } from '@/components/ui/button'
@@ -10,6 +10,7 @@ import { translate } from '@/i18n/i18n'
 /** Dismiss only after acknowledged delivery; unmount cancels scheduled writes and ignores late results, but cannot recall issued writes. */
 export function NativeChatInteractiveCard({
   card,
+  decisionAgent,
   send,
   onDismiss,
   onCollapse,
@@ -19,6 +20,7 @@ export function NativeChatInteractiveCard({
   answerInputRef
 }: {
   card: NonNullable<InteractivePromptCard>
+  decisionAgent?: string
   send: NativeChatInteractiveSend
   /** Hide this occurrence after its answer write was acknowledged. */
   onDismiss: () => void
@@ -34,6 +36,7 @@ export function NativeChatInteractiveCard({
   const { sendAnswer, sendRawVerified, cancelPending, cancelAsk } = send
   // Keep paced multi-step answers visible until delivery settles; block duplicate submissions meanwhile.
   const submittingRef = useRef(false)
+  const [failed, setFailed] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const activeRef = useRef(true)
   const attemptRef = useRef(0)
@@ -81,7 +84,9 @@ export function NativeChatInteractiveCard({
       )
     }
     return (
-      <NativeChatQuestionCard
+      <TerminalQuestionCard
+        decisionAgent={decisionAgent}
+        failed={failed}
         key={nativeChatAskDismissKey(card.prompt)}
         prompt={card.prompt}
         isSubmitting={submitting}
@@ -91,13 +96,16 @@ export function NativeChatInteractiveCard({
           if (submittingRef.current) {
             return
           }
+          setFailed(false)
           submittingRef.current = true
           const attempt = ++attemptRef.current
+          setSubmitting(true)
           const result = sendAnswer(card.prompt, selections, (delivered) => {
             if (!activeRef.current || attempt !== attemptRef.current) {
               return
             }
             settle()
+            setFailed(!delivered)
             if (delivered) {
               onDismiss()
             }
@@ -105,9 +113,8 @@ export function NativeChatInteractiveCard({
           if (result.settleAfterMs <= 0) {
             // Keep the card retryable if its PTY disappeared before submission.
             settle()
-            return
+            setFailed(true)
           }
-          setSubmitting(true)
         }}
         onCollapse={onCollapse}
         shouldFocus={shouldFocus}
@@ -124,6 +131,7 @@ export function NativeChatInteractiveCard({
           const attempt = ++attemptRef.current
           cancellingRef.current = true
           setCancelling(true)
+          setFailed(false)
           submittingRef.current = true
           setSubmitting(true)
           void cancelAsk()
@@ -133,6 +141,7 @@ export function NativeChatInteractiveCard({
                 return
               }
               settle()
+              setFailed(!delivered)
               if (delivered) {
                 onDismiss()
               }

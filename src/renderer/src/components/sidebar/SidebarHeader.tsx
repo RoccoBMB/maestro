@@ -1,5 +1,9 @@
 import React, { useId } from 'react'
-import { conductorSidebarEnabled } from '../../../../shared/maestro-settings'
+import { MaestroSectionDialog } from '../maestro/MaestroSectionDialog'
+import {
+  conductorAppearanceEnabled,
+  conductorSidebarEnabled
+} from '../../../../shared/maestro-settings'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
@@ -7,7 +11,7 @@ import { SidebarHeaderActions } from './sidebar-header-actions'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor, PopoverArrow, PopoverContent } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { Sparkles, Bell } from 'lucide-react'
+import { Sparkles, Bell, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { AgentQuestionIcon } from '@/components/AgentQuestionIcon'
 import { useAgentBucketCounts } from '@/components/dashboard/useAgentBucketCounts'
@@ -50,11 +54,19 @@ const SidebarHeader = React.memo(function SidebarHeader({
   const acknowledgeIntro = React.useCallback(() => {
     void updateSettings?.({ agentsSidebarIntroShown: true })
   }, [updateSettings])
-  const sidebarTitle = conductorSidebar
-    ? translate('components.maestro.myWorkspaces', 'My workspaces')
-    : groupBy === 'repo' && !conductorSidebar
-      ? translate('dashboard.sidebar.projects', 'Projects')
+  const appearance = useAppStore((s) => conductorAppearanceEnabled(s.settings))
+  const hasSections = useAppStore((s) => Boolean(s.settings?.maestro?.sections?.length))
+  const [creatingSection, setCreatingSection] = React.useState(false)
+  const sectionHeader = conductorSidebar && appearance && !agentsViewActive
+  const sidebarTitle = sectionHeader
+    ? hasSections
+      ? translate('components.maestro.sections', 'Sections')
       : translate('dashboard.sidebar.workspaces', 'Workspaces')
+    : conductorSidebar
+      ? translate('components.maestro.myWorkspaces', 'My workspaces')
+      : groupBy === 'repo' && !conductorSidebar
+        ? translate('dashboard.sidebar.projects', 'Projects')
+        : translate('dashboard.sidebar.workspaces', 'Workspaces')
   const activityLabel = translate(
     agentsViewActive ? 'dashboard.sidebar.closeActivity' : 'dashboard.sidebar.openActivity',
     agentsViewActive ? 'Turn off activity view' : 'View activity'
@@ -78,6 +90,22 @@ const SidebarHeader = React.memo(function SidebarHeader({
         >
           {sidebarTitle}
         </span>
+        {sectionHeader && (
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={translate(
+              'auto.components.maestro.MaestroSidebar.a901fe5d72',
+              'New section'
+            )}
+            onClick={() => setCreatingSection(true)}
+          >
+            <Plus className="size-3.5" />
+          </Button>
+        )}
+        {creatingSection && (
+          <MaestroSectionDialog section={null} onClose={() => setCreatingSection(false)} />
+        )}
         {/* WorktreeList portals the collapse-all toggle here; it owns the rendered project rows. */}
         <div ref={projectsCollapseTarget} className="flex shrink-0 items-center empty:hidden" />
       </div>

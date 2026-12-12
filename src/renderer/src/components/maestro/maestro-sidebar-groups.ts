@@ -6,7 +6,8 @@ import type { MaestroSidebarGroup } from './MaestroSidebarSection'
 export function buildMaestroSidebarGroups(
   rows: readonly Worktree[],
   settings: MaestroSettings | undefined,
-  statusFor: (worktree: Worktree) => WorkspaceStatus
+  statusFor: (worktree: Worktree) => WorkspaceStatus,
+  appearance = false
 ): MaestroSidebarGroup[] {
   const statuses: MaestroSidebarGroup[] = MAESTRO_STATUSES.map((status) => ({
     key: status.id,
@@ -36,6 +37,9 @@ export function buildMaestroSidebarGroups(
     const group =
       assigned ?? (status ? statusByKey.get(status) : undefined) ?? statusByKey.get('todo')
     group?.items.push(row)
+  }
+  if (appearance) {
+    return [...custom, ...statuses]
   }
   return [...statuses.filter((group) => group.items.length > 0), ...custom]
 }

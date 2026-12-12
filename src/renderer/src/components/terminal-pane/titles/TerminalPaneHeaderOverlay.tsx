@@ -1,7 +1,13 @@
 import type { PaneTitleOverlayRect } from './pane-title-overlay-rects'
 import { ImeInput } from '@/lib/ime-text-field'
 import type { CSSProperties, RefObject } from 'react'
-import { MessageSquarePlus, SquareSplitVertical, SquareTerminal, X } from 'lucide-react'
+import {
+  MessagesSquare,
+  MessageSquarePlus,
+  SquareSplitVertical,
+  SquareTerminal,
+  X
+} from 'lucide-react'
 import type { ManagedPane } from '@/lib/pane-manager/pane-manager-types'
 import type { PaneManager } from '@/lib/pane-manager/pane-manager'
 import { Button } from '@/components/ui/button'
@@ -42,9 +48,10 @@ type TerminalPaneHeaderOverlayProps = {
   paneTransportsRef: RefObject<Map<number, PtyTransport>>
   /** True for native chat’s return-to-terminal control; entering chat uses the conversation action. */
   canShowTerminal?: boolean
-  /** Flip the active pane from the native chat view back to the terminal. */
+  /** Toggle the active pane between live chat and its terminal. */
   onShowTerminal?: () => void
   /** Offers the tab menu's "Switch to Chat" for the active pane's own conversation. */
+  canShowChat?: boolean
   canResumeInNewNativeChat?: boolean
   canContinueAgentSessionInNewSession?: boolean
   onContinueAgentSessionInNewSession?: (pane: ManagedPane) => void
@@ -83,7 +90,8 @@ export default function TerminalPaneHeaderOverlay({
   managerRef,
   paneTransportsRef,
   canShowTerminal,
-  onShowTerminal,
+  onShowTerminal: toggleLiveChat,
+  canShowChat,
   canResumeInNewNativeChat,
   canContinueAgentSessionInNewSession,
   onContinueAgentSessionInNewSession,
@@ -99,6 +107,10 @@ export default function TerminalPaneHeaderOverlay({
   onRenameCancel,
   onRenameBlur
 }: TerminalPaneHeaderOverlayProps): React.JSX.Element {
+  const liveViewLabel = canShowTerminal
+    ? translate('components.native-chat.toggle.showTerminal', 'Show terminal')
+    : translate('components.maestro.liveChat', 'Show live chat')
+  const LiveViewIcon = canShowTerminal ? SquareTerminal : MessagesSquare
   const splitRightLabel = translate(
     'auto.components.terminal.pane.TerminalContextMenu.20e565d865',
     'Split Terminal Right'
@@ -235,27 +247,28 @@ export default function TerminalPaneHeaderOverlay({
                       </TooltipContent>
                     </Tooltip>
                   ) : null}
-                  {canShowTerminal && isActivePane ? (
+                  {(canShowTerminal || canShowChat) && isActivePane ? (
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Button
                           type="button"
                           variant="pane-title"
                           size="icon-xs"
-                          aria-label={translate(
-                            'components.native-chat.toggle.showTerminal',
-                            'Show terminal'
-                          )}
+                          aria-label={liveViewLabel}
                           onClick={(event) => {
                             event.stopPropagation()
-                            onShowTerminal?.()
+                            if (canShowChat) {
+                              // Let a waiting question take keyboard focus on mount.
+                              event.currentTarget.blur()
+                            }
+                            toggleLiveChat?.()
                           }}
                         >
-                          <SquareTerminal className="size-3" />
+                          <LiveViewIcon className="size-3" />
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent side="bottom" sideOffset={4}>
-                        {translate('components.native-chat.toggle.showTerminal', 'Show terminal')}
+                        {liveViewLabel}
                       </TooltipContent>
                     </Tooltip>
                   ) : canResumeInNewNativeChat && isActivePane ? (

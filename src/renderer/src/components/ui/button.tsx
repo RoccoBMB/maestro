@@ -19,6 +19,10 @@ const buttonVariants = cva(
         'orchestration-tab': `${outlineButtonClasses} border-(--crew-border) bg-(--crew-surface) text-card-foreground shadow-floating dark:border-(--crew-border) dark:bg-(--crew-surface) dark:hover:bg-accent dark:hover:text-accent-foreground`,
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
+        'workspace-tab':
+          'font-normal text-foreground/75 hover:bg-accent aria-pressed:bg-sidebar-accent aria-pressed:text-sidebar-accent-foreground',
+        'workspace-review':
+          'font-normal text-(--maestro-status-done) hover:bg-accent aria-pressed:bg-sidebar-accent',
         sidebar:
           'justify-start font-normal text-muted-foreground hover:bg-worktree-sidebar-accent hover:text-worktree-sidebar-accent-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
@@ -28,6 +32,8 @@ const buttonVariants = cva(
           'rounded-l-none border-l border-border bg-muted/40 text-muted-foreground hover:bg-primary hover:text-primary-foreground focus-visible:bg-primary focus-visible:text-primary-foreground aria-expanded:bg-primary aria-expanded:text-primary-foreground',
         'pane-title': 'pane-title-split-trigger',
         'pane-title-close': 'pane-title-close',
+        // Quiet action on a tinted decision-card panel: card surface, no border.
+        surface: 'bg-card text-foreground shadow-xs hover:bg-card/80',
         // The worktree card's "rename failed" chip, for a failure the user can open.
         'destructive-chip':
           'border border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/15 hover:text-destructive'
@@ -35,6 +41,7 @@ const buttonVariants = cva(
       size: {
         default: 'h-9 px-4 py-2 has-[>svg]:px-3',
         xs: "h-6 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
+        'panel-tab': 'h-6 gap-1 rounded-md px-1.5 text-xs',
         inline: 'h-6 gap-1 px-0 has-[>svg]:px-0',
         sm: 'h-8 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5',
         menu: 'h-8 gap-2 px-2 py-1.5 text-xs leading-5',
@@ -46,6 +53,8 @@ const buttonVariants = cva(
         'icon-lg': 'size-10',
         // As tall as the composer's round Send button, so swapping between them keeps the row's height.
         pill: 'h-8 gap-1.5 rounded-full px-3 has-[>svg]:px-2.5 pointer-coarse:h-10',
+        // Decision-card actions: full-width pills that share a row.
+        decision: 'h-10 w-full gap-2 rounded-full px-5',
         chip: "h-4 gap-0.5 rounded px-0.5 text-[10px] leading-none has-[>svg]:px-0.5 [&_svg:not([class*='size-'])]:size-2.5"
       }
     },

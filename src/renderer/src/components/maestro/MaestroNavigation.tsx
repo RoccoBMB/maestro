@@ -79,7 +79,7 @@ export function MaestroNavigation() {
         size="sidebar"
         onClick={() => {
           setView('activity')
-          setSidebarBody('agents')
+          setSidebarBody(appearance ? 'workspaces' : 'agents')
         }}
       >
         <LayoutDashboard className="size-4" />

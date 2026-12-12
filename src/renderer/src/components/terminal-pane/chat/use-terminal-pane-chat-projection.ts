@@ -1,3 +1,4 @@
+import { conductorAppearanceEnabled } from '../../../../../shared/maestro-settings'
 import { useCallback, useEffect } from 'react'
 import {
   nativeChatLaunchAgentForLeaf,
@@ -130,8 +131,9 @@ export function useTerminalPaneChatProjection({
   const contextMenuCanToggleChat = canToggleChatForLeaf(contextMenuLeafId)
   const activeLeafId = activePane?.leafId ?? null
   // One subscription for both reads keeps the pane inside its store listener budget.
-  const { menuAgentSessionId, activePaneCanResumeInChat } = useAppStore(
+  const { menuAgentSessionId, activePaneCanResumeInChat, conductor } = useAppStore(
     useShallow((state) => ({
+      conductor: conductorAppearanceEnabled(state.settings),
       menuAgentSessionId:
         contextMenu.open && contextMenuLeafId
           ? resolvePaneAgentSessionId(state, makePaneKey(tabId, contextMenuLeafId))
@@ -168,6 +170,11 @@ export function useTerminalPaneChatProjection({
     activePaneCanContinueInNewSession,
     contextMenuCanContinueInNewSession,
     activePaneCanResumeInChat,
+    activePaneCanShowChat:
+      conductor &&
+      !activePaneIsChatLeaf &&
+      activeLeafId !== null &&
+      canToggleChatForLeaf(activeLeafId),
     contextMenuCanToggleChat,
     contextMenuIsChatView,
     handleContextMenuToggleNativeChat

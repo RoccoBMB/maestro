@@ -1,11 +1,12 @@
 import { ResizeHandle } from '../tab-group/TabGroupSplitNodeTree'
 import { conductorAppearanceEnabled } from '../../../../shared/maestro-settings'
+import { MaestroWorkspaceArtifacts } from '@/components/maestro/MaestroWorkspaceArtifacts'
 import { MaestroTerminalDock } from '@/components/maestro/MaestroTerminalDock'
 import { MaestroReviewButton } from '@/components/maestro/MaestroTopBar'
 import { Button } from '@/components/ui/button'
 import { ActivityBarButton, TopActivityOverflowMenu } from './activity-bar-buttons'
 import React, { useMemo, useState } from 'react'
-import { PanelRight, Search } from 'lucide-react'
+import { PanelRight, Search, Eye, FolderTree, FileSearch } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { cn } from '@/lib/utils'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
@@ -44,7 +45,14 @@ function RightSidebarInner(): React.JSX.Element {
     isWebClient: isPairedWebClientWindow()
   })
   const conductor = useAppStore((s) => conductorAppearanceEnabled(s.settings))
-  const setExplorerView = useAppStore((s) => s.setRightSidebarExplorerView)
+  const route = useAppStore((s) => s.rightSidebarRouteRequestId)
+  const [artifactRoute, setArtifactRoute] = useState<number | null>(null)
+  const artifacts = conductor && artifactRoute === route
+  const showSearch = useAppStore((s) => s.showRightSidebarSearch)
+  const searching = useAppStore((s) => s.rightSidebarExplorerView === 'search')
+  const [fileTools, setFileTools] = useState(false)
+  const [findFiles, setFindFiles] = useState(false)
+  const panelRef = React.useRef<HTMLDivElement>(null)
   const rightSidebarShortcut = useShortcutLabel('sidebar.right.toggle')
   const rightSidebarOpen = useAppStore((s) => s.rightSidebarOpen)
   const userRightSidebarWidth = useAppStore((s) => s.rightSidebarWidth)
@@ -61,7 +69,7 @@ function RightSidebarInner(): React.JSX.Element {
   const savedActivityBarPosition = useAppStore((s) => s.activityBarPosition)
   const activityBarPosition = conductor ? 'top' : savedActivityBarPosition
   const setActivityBarPosition = useAppStore((s) => s.setActivityBarPosition)
-  const [dockRatio, setDockRatio] = useState(0.66)
+  const [dockRatio, setDockRatio] = useState(0.5)
   const [topActivityStripWidth, setTopActivityStripWidth] = useState<number | null>(null)
   const {
     visibleItems,
@@ -97,9 +105,27 @@ function RightSidebarInner(): React.JSX.Element {
   })
   const topActivityStripRef = useMeasuredWidth(setTopActivityStripWidth)
 
+  const focusNameFilter =
+    conductor &&
+    !artifacts &&
+    rightSidebarOpen &&
+    effectiveTab === 'explorer' &&
+    findFiles &&
+    !searching
+  React.useEffect(() => {
+    if (focusNameFilter) {
+      panelRef.current
+        ?.querySelector<HTMLInputElement>('[data-explorer-query-input="files"]')
+        ?.focus()
+    }
+  }, [focusNameFilter])
+
   const panelContent = rightSidebarOpen ? (
     <div
+      ref={panelRef}
       data-maestro-panel-content={conductor || undefined}
+      data-maestro-tools={(conductor && fileTools) || undefined}
+      data-maestro-find={(conductor && (findFiles || searching)) || undefined}
       className="flex flex-col flex-1 min-h-0 overflow-hidden scrollbar-sleek-parent"
       style={conductor ? { flex: `${dockRatio} 1 0%` } : undefined}
     >
@@ -110,6 +136,11 @@ function RightSidebarInner(): React.JSX.Element {
             'Available when the workspace is ready'
           )}
         </div>
+      ) : artifacts ? (
+        <MaestroWorkspaceArtifacts
+          selectActivityTab={selectActivityTab}
+          hasChangesPanel={visibleItems.some((item) => item.id === 'source-control')}
+        />
       ) : (
         // Keep panels mounted across worktree switches; remounts caused Windows IPC storms and multi-second freezes.
         <RightSidebarPanelContent effectiveTab={effectiveTab} rightSidebarOpen={rightSidebarOpen} />
@@ -181,51 +212,117 @@ function RightSidebarInner(): React.JSX.Element {
               </div>
             </div>
             <div
-              className="flex h-10 shrink-0 items-center gap-1 border-b border-border px-2"
-              role="tablist"
+              className="flex min-h-9 shrink-0 flex-wrap items-center justify-between gap-y-1 px-1"
+              role="group"
               aria-label={translate(
                 'auto.components.right.sidebar.index.956ec81713',
                 'Workspace panel'
               )}
             >
-              {(['explorer', 'source-control', 'checks'] as const)
-                .filter((id) => visibleItems.some((item) => item.id === id))
-                .map((id) => (
+              <div className="flex max-w-full flex-wrap items-center">
+                <Button
+                  variant="workspace-tab"
+                  size="panel-tab"
+                  aria-pressed={artifacts}
+                  onClick={() => setArtifactRoute(route)}
+                >
+                  {translate('auto.components.sidebar.SidebarNav.artifacts', 'Artifacts')}
+                </Button>
+                {visibleItems.some((item) => item.id === 'explorer') && (
                   <Button
-                    key={id}
-                    role="tab"
-                    aria-selected={effectiveTab === id}
-                    variant={effectiveTab === id ? 'secondary' : 'ghost'}
-                    size="sm"
-                    onClick={() => selectActivityTab(id)}
+                    variant="workspace-tab"
+                    size="panel-tab"
+                    aria-pressed={!artifacts && effectiveTab === 'explorer' && !searching}
+                    onClick={() => {
+                      setFindFiles(false)
+                      setFileTools(false)
+                      selectActivityTab('explorer')
+                    }}
                   >
-                    {id === 'explorer'
-                      ? translate('auto.components.right.sidebar.index.822f19d33b', 'All files')
-                      : id === 'source-control'
-                        ? translate('auto.components.right.sidebar.index.ea02fbd57a', 'Changes')
-                        : translate('auto.components.right.sidebar.index.24c1aedbfe', 'Review')}
+                    {translate('auto.components.right.sidebar.index.822f19d33b', 'All files')}
                   </Button>
-                ))}
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                aria-label={translate(
-                  'auto.components.right.sidebar.index.75388875cd',
-                  'Search files'
                 )}
-                onClick={() => {
-                  setExplorerView('search')
-                  selectActivityTab('explorer')
-                }}
-              >
-                <Search className="size-3.5" />
-              </Button>
-              <TopActivityOverflowMenu
-                items={visibleItems}
-                activeTab={effectiveTab}
-                onSelect={selectActivityTab}
-                checksStatus={checksStatus}
-              />
+                {visibleItems.some((item) => item.id === 'source-control') && (
+                  <Button
+                    variant="workspace-tab"
+                    size="panel-tab"
+                    aria-pressed={!artifacts && effectiveTab === 'source-control'}
+                    onClick={() => selectActivityTab('source-control')}
+                  >
+                    {translate('auto.components.right.sidebar.index.ea02fbd57a', 'Changes')}
+                  </Button>
+                )}
+                <TopActivityOverflowMenu
+                  compact
+                  items={visibleItems}
+                  activeTab={effectiveTab}
+                  onSelect={selectActivityTab}
+                  checksStatus={checksStatus}
+                />
+              </div>
+              <div className="flex items-center">
+                {visibleItems.some((item) => item.id === 'checks') && (
+                  <Button
+                    variant="workspace-review"
+                    size="panel-tab"
+                    aria-pressed={!artifacts && effectiveTab === 'checks'}
+                    onClick={() => selectActivityTab('checks')}
+                  >
+                    <Eye />
+                    {translate('auto.components.right.sidebar.index.24c1aedbfe', 'Review')}
+                  </Button>
+                )}
+                <Button
+                  variant="workspace-tab"
+                  size="icon-xs"
+                  aria-pressed={!artifacts && effectiveTab === 'explorer' && fileTools}
+                  aria-label={translate('components.maestro.fileTools', 'File tree options')}
+                  onClick={() => {
+                    setFileTools(artifacts || effectiveTab !== 'explorer' || !fileTools)
+                    selectActivityTab('explorer')
+                  }}
+                >
+                  <FolderTree />
+                </Button>
+                <Button
+                  variant="workspace-tab"
+                  size="icon-xs"
+                  aria-pressed={!artifacts && effectiveTab === 'explorer' && searching}
+                  aria-label={translate(
+                    'auto.components.right.sidebar.index.75388875cd',
+                    'Search files'
+                  )}
+                  onClick={() => {
+                    setFindFiles(false)
+                    if (!artifacts && effectiveTab === 'explorer' && searching) {
+                      selectActivityTab('explorer')
+                    } else {
+                      showSearch()
+                    }
+                  }}
+                >
+                  <Search />
+                </Button>
+                <Button
+                  variant="workspace-tab"
+                  size="icon-xs"
+                  aria-pressed={
+                    !artifacts && effectiveTab === 'explorer' && !searching && findFiles
+                  }
+                  aria-label={translate(
+                    'auto.components.right.sidebar.FileExplorerNameFilter.26fb73c6e3',
+                    'Find files'
+                  )}
+                  onClick={() => {
+                    setFindFiles(
+                      artifacts || effectiveTab !== 'explorer' || searching || !findFiles
+                    )
+                    selectActivityTab('explorer')
+                  }}
+                >
+                  <FileSearch />
+                </Button>
+              </div>
             </div>
           </>
         ) : activityBarPosition === 'top' ? (

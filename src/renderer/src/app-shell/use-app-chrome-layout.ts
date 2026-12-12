@@ -7,6 +7,7 @@ import { resolveLeftTitlebarChromeLayout } from '@/lib/titlebar-left-chrome'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
 import { useAppStore } from '../store'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../shared/constants'
+import { conductorAppearanceEnabled } from '../../../shared/maestro-settings'
 import { selectActiveTerminalChromeState } from './active-terminal-chrome-selector'
 import {
   hasRequestedBackgroundTerminalWorktreeMount,
@@ -63,9 +64,13 @@ export function useAppChromeLayout() {
   const creationLayoutActive = useAppStore(selectWorktreeCreationSurfaceShown)
   const workspaceChromeActive =
     activeView === 'terminal' && hasActiveWorktree && !creationLayoutActive
-  // Activity/Space own full pages and hide the workspace sidebar.
+  // Activity/Space own full pages and hide the workspace sidebar. Under Conductor appearance
+  // the Dashboard (activity) keeps the sidebar, as Conductor's Dashboard does.
+  const conductorDashboard = conductorAppearanceEnabled(settings)
   const showSidebar =
-    activeView !== 'settings' && activeView !== 'activity' && activeView !== 'space'
+    activeView !== 'settings' &&
+    (activeView !== 'activity' || conductorDashboard) &&
+    activeView !== 'space'
   // Tasks/Landing keep sidebar-width chrome when open; creation suppresses stacked chrome.
   const stackedSidebarOpen =
     !workspaceChromeActive && !creationLayoutActive && showSidebar && sidebarOpen

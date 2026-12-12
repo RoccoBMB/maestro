@@ -186,11 +186,25 @@ export function MaestroSidebar({ worktrees, folders, repos, onWorktreeCardClick 
       const workspaceSections = { ...current.workspaceSections }
       if (group.custom) {
         workspaceSections[workspaceKey] = group.custom.id
-        return { workspaceSections }
+        if (!appearance) {
+          return { workspaceSections }
+        }
+        const statusOverrides = { ...current.statusOverrides }
+        delete statusOverrides[workspaceKey]
+        return {
+          workspaceSections,
+          statusOverrides,
+          sections: current.sections?.map((section) =>
+            section.id === group.key ? { ...section, collapsed: false } : section
+          )
+        }
       }
       delete workspaceSections[workspaceKey]
       return {
         workspaceSections,
+        ...(appearance
+          ? { collapsedSections: current.collapsedSections?.filter((key) => key !== group.key) }
+          : {}),
         statusOverrides: { ...current.statusOverrides, [workspaceKey]: status!.id }
       }
     })
@@ -219,48 +233,61 @@ export function MaestroSidebar({ worktrees, folders, repos, onWorktreeCardClick 
           revealRow={revealRow}
           minimumRows={0}
           renderRow={(row) => (
-            <div
-              data-maestro-section={row.group.key}
-              onDragOver={(event) => {
-                if (
-                  event.dataTransfer.types.includes(MAESTRO_WORKSPACE_DRAG) ||
-                  event.dataTransfer.types.includes(MAESTRO_SECTION_DRAG)
-                ) {
-                  event.preventDefault()
-                }
-              }}
-              onDrop={(event) => drop(event, row.group)}
-            >
-              {row.worktree ? (
-                <MaestroWorkspaceRow
-                  worktree={row.worktree}
-                  rowKey={row.key}
-                  revealHighlight={row.key === highlightedRevealRowKey}
-                  isPreviewActive={keyboardPreview ? row.key === activeRowKey : undefined}
-                  repo={repoFor(row.worktree)}
-                  onActivate={onWorktreeCardClick}
-                />
-              ) : (
-                <MaestroSidebarSection
-                  group={row.group}
-                  onToggle={() => toggle(row.group)}
-                  onEdit={setDialog}
-                  onMove={move}
-                  onRemove={remove}
-                />
-              )}
+            <div>
+              {appearance &&
+                !row.worktree &&
+                row.group.key === 'completed' &&
+                Boolean(maestro?.sections?.length) && (
+                  <div className="flex h-8 items-center px-3 text-xs font-medium text-muted-foreground">
+                    {translate('dashboard.sidebar.workspaces', 'Workspaces')}
+                  </div>
+                )}
+              <div
+                data-maestro-section={row.group.key}
+                data-custom-section={row.group.custom ? true : undefined}
+                onDragOver={(event) => {
+                  if (
+                    event.dataTransfer.types.includes(MAESTRO_WORKSPACE_DRAG) ||
+                    event.dataTransfer.types.includes(MAESTRO_SECTION_DRAG)
+                  ) {
+                    event.preventDefault()
+                  }
+                }}
+                onDrop={(event) => drop(event, row.group)}
+              >
+                {row.worktree ? (
+                  <MaestroWorkspaceRow
+                    worktree={row.worktree}
+                    rowKey={row.key}
+                    revealHighlight={row.key === highlightedRevealRowKey}
+                    isPreviewActive={keyboardPreview ? row.key === activeRowKey : undefined}
+                    repo={repoFor(row.worktree)}
+                    onActivate={onWorktreeCardClick}
+                  />
+                ) : (
+                  <MaestroSidebarSection
+                    group={row.group}
+                    onToggle={() => toggle(row.group)}
+                    onEdit={setDialog}
+                    onMove={move}
+                    onRemove={remove}
+                  />
+                )}
+              </div>
             </div>
           )}
         />
-        <Button
-          variant="ghost"
-          size="sm"
-          className="mx-2 shrink-0 justify-start"
-          onClick={() => setDialog('new')}
-        >
-          <Plus className="size-3.5" />
-          {translate('auto.components.maestro.MaestroSidebar.a901fe5d72', 'New section')}
-        </Button>
+        {!appearance && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="mx-2 shrink-0 justify-start"
+            onClick={() => setDialog('new')}
+          >
+            <Plus className="size-3.5" />
+            {translate('auto.components.maestro.MaestroSidebar.a901fe5d72', 'New section')}
+          </Button>
+        )}
       </div>
       {dialog && (
         <MaestroSectionDialog
