@@ -48,31 +48,9 @@ export function ChatDecisionCard({
   autoFocus: boolean
   replyRef?: RefObject<HTMLInputElement | HTMLTextAreaElement | null>
 }): React.JSX.Element {
-  const rootRef = useRef<HTMLDivElement>(null)
   const [pressed, setPressed] = useState<string | null>(null)
   const [cancelling, setCancelling] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
-
-  // Focus the card, not a control: an Enter that lands as the card arrives must not answer.
-  useNativeChatPromptCardFocus(rootRef, autoFocus)
-  const choices = selectableBlock(card)
-  const choiceCount =
-    choices?.kind === 'checklist'
-      ? choices.items.length
-      : choices?.kind === 'options'
-        ? choices.options.length
-        : 0
-  // 1–9 pick a row, as on the chat card; the row's own control keeps selection state.
-  useNativeChatQuestionKeys(
-    rootRef,
-    autoFocus && !holding && !cancelling,
-    choiceCount,
-    (index) =>
-      rootRef.current
-        ?.querySelectorAll<HTMLElement>('[role="radio"], [role="checkbox"]')
-        [index]?.click(),
-    () => false
-  )
 
   const cancel = (): void => {
     if (cancelling) {
@@ -115,6 +93,57 @@ export function ChatDecisionCard({
         : { kind: 'proposed' }
 
   return (
+    <ChatDecisionSurface
+      card={card}
+      phase={phase}
+      autoFocus={autoFocus}
+      replyRef={replyRef}
+      onAnswer={answer}
+      onCancel={cancel}
+    />
+  )
+}
+
+export function ChatDecisionSurface({
+  card,
+  phase,
+  autoFocus,
+  replyRef,
+  onAnswer,
+  onCancel,
+  onCollapse
+}: {
+  card: DecisionCardSpec
+  phase: DecisionCardPhase
+  autoFocus: boolean
+  replyRef?: RefObject<HTMLInputElement | HTMLTextAreaElement | null>
+  onAnswer: (answer: DecisionAnswer) => void
+  onCancel: () => void
+  onCollapse?: () => void
+}): React.JSX.Element {
+  const rootRef = useRef<HTMLDivElement>(null)
+  // Focus the card, not a control: an Enter that lands as the card arrives must not answer.
+  useNativeChatPromptCardFocus(rootRef, autoFocus)
+  const choices = selectableBlock(card)
+  const choiceCount =
+    choices?.kind === 'checklist'
+      ? choices.items.length
+      : choices?.kind === 'options'
+        ? choices.options.length
+        : 0
+  // 1–9 pick a row, as on the chat card; the row's own control keeps selection state.
+  useNativeChatQuestionKeys(
+    rootRef,
+    autoFocus && phase.kind !== 'working',
+    choiceCount,
+    (index) =>
+      rootRef.current
+        ?.querySelectorAll<HTMLElement>('[role="radio"], [role="checkbox"]')
+        [index]?.click(),
+    () => false
+  )
+
+  return (
     <div
       ref={rootRef}
       data-slot="chat-decision-card"
@@ -122,18 +151,23 @@ export function ChatDecisionCard({
       tabIndex={-1}
       onKeyDown={(event) => {
         // Escape in the reply field is editing, as on the chat card.
-        if (event.key === 'Escape' && !isEditableTarget(event.target)) {
+        if (
+          event.key === 'Escape' &&
+          !event.nativeEvent.isComposing &&
+          !isEditableTarget(event.target)
+        ) {
           event.preventDefault()
           event.stopPropagation()
-          cancel()
+          onCancel()
         }
       }}
-      className="mx-auto w-full max-w-(--chat-content-max-width) px-3 pt-2 pb-4 outline-none sm:px-4"
+      className="mx-auto max-h-full min-h-0 w-full scrollbar-sleek overflow-y-auto max-w-(--chat-content-max-width) px-3 pt-2 pb-4 outline-none sm:px-4"
     >
       <DecisionCard
         card={card}
         phase={phase}
-        onAnswer={(decision) => void answer(decision)}
+        onAnswer={onAnswer}
+        onCollapse={onCollapse}
         replyRef={(node) => {
           if (replyRef) {
             replyRef.current = node

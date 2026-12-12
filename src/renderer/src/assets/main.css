@@ -3976,54 +3976,51 @@ body:has([data-contextual-tour-target='tab-create-menu'][data-state='open'])
 :root[data-maestro-appearance] [data-maestro-topbar] > div:first-child {
   font-size: var(--text-sm);
 }
-:root[data-maestro-appearance] [data-testid='sortable-tab'] {
+:root[data-maestro-appearance] [data-tab-group-strip-id] {
+  height: 38px;
+  background: var(--background);
+}
+:root[data-maestro-appearance] [data-tab-strip-slot] {
+  flex: none;
+  width: max-content;
+  min-width: min(7rem, 65cqi);
+  max-width: min(16rem, 75cqi);
+}
+:root[data-maestro-appearance] [data-tab-strip-slot][data-active-tab-dock] {
+  background: var(--background);
+}
+:root[data-maestro-appearance] [data-tab-strip-slot]:has([data-tab-rename-input]) {
+  width: min(18.75rem, 90cqi);
+  max-width: none;
+}
+:root[data-maestro-appearance] [data-tab-strip-slot] [data-tab-id] {
   border: 0;
   background: transparent;
-  padding: 0 16px;
+  padding-inline: 12px 8px;
   font-size: var(--text-sm);
+  color: var(--muted-foreground);
 }
-:root[data-maestro-appearance] [data-testid='sortable-tab'][data-active='true'] {
-  box-shadow: inset 0 -2px var(--maestro-status-done);
+:root[data-maestro-appearance] [data-tab-strip-slot] [data-tab-id]:hover {
+  background: var(--accent);
+  color: var(--foreground);
 }
-:root[data-maestro-appearance] [data-testid='sortable-tab'] > [aria-hidden]:first-child,
-:root[data-maestro-appearance] [data-testid='sortable-tab'] [data-tab-close-button] {
-  display: none;
+:root[data-maestro-appearance] [data-tab-strip-slot] [data-tab-id][data-active='true'] {
+  color: var(--foreground);
+  font-weight: 500;
+  box-shadow: inset 0 -2px var(--tab-active-indicator);
 }
 :root[data-maestro-appearance] .maestro-tab-pencil {
   display: inline-flex;
   order: 3;
-  margin-left: 16px;
+  margin-left: 4px;
   color: var(--muted-foreground);
 }
-:root[data-maestro-appearance] [data-tab-strip-slot] {
-  width: 240px;
-  max-width: 240px;
-  min-width: 160px;
-}
-:root[data-maestro-appearance] [data-tab-strip-slot][data-active-tab-dock] {
-  min-width: 180px;
-  background: var(--background);
-}
-:root[data-maestro-appearance] [data-tab-strip-slot]:has([data-tab-rename-input]) {
-  width: 300px;
-  max-width: 300px;
-}
-:root[data-maestro-appearance] [data-testid='sortable-tab'] [data-tab-close-button] {
-  display: flex;
+:root[data-maestro-appearance]
+  [data-tab-strip-slot]
+  [data-tab-id]:not(:hover, :focus-within)
+  :is(.maestro-tab-pencil, [data-tab-close-button]) {
   opacity: 0;
-}
-:root[data-maestro-appearance]
-  [data-testid='sortable-tab']:is(:hover, :focus-within)
-  [data-tab-close-button] {
-  opacity: 1;
-}
-:root[data-maestro-appearance] .maestro-tab-pencil {
-  display: none;
-}
-:root[data-maestro-appearance]
-  [data-testid='sortable-tab']:is(:hover, :focus-within)
-  .maestro-tab-pencil {
-  display: inline-flex;
+  pointer-events: none;
 }
 :root[data-maestro-appearance] [data-maestro-turn-summary] {
   border: 0;

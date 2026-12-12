@@ -43,11 +43,15 @@ export function useNativeChatPromptCardFocus(
     previousStepRef.current = step
     const card = cardRef.current
     const active = document.activeElement
+    const fromTab =
+      card?.dataset.slot === 'chat-decision-card' &&
+      active?.matches('[data-tab-id][data-active="true"]') &&
+      active.closest('[data-workspace-surface-id]') === card.closest('[data-workspace-surface-id]')
     // Arriving cards must not steal keys from find or queued-message edits.
     if (
       card &&
       shouldFocus &&
-      isInNativeChatPaneOf(card, active) &&
+      (fromTab || isInNativeChatPaneOf(card, active)) &&
       (active === card || !card.contains(active) || stepChanged) &&
       !active?.closest('[data-native-chat-find-bar], [data-queued-message-editor]')
     ) {

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-12 — Live terminal decisions, artifact previews and tab sizing
+
+- With Conductor appearance on, **Show live chat** lets a waiting terminal agent
+  keep its session. Answer a single question from the card, retry a failed delivery
+  or collapse it without losing a selection. Approvals, multi-question prompts and
+  specialized terminal selectors retain their existing controls.
+- The Artifacts panel refreshes visible thumbnails from disk. Open current HTML
+  and numbered versions in the browser or use the code button to edit source.
+- The tab strip sizes tabs to their labels. Switching to a waiting chat hands
+  keyboard focus to the card so number shortcuts work immediately.
+- Revert `feat(maestro): preview artifacts and answer live terminal prompts`.
+  No profile migration is required.
+
 ## 2026-12-12 — Workspace artifact history, terminal startup and dark appearance
 
 - With Conductor appearance enabled, the Artifacts panel lists workspace documents from

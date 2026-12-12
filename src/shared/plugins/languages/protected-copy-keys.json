@@ -712,6 +712,7 @@
     "components.native-chat.notices.details",
     "components.native-chat.prompt.collapse",
     "components.native-chat.prompt.expand",
+    "components.native-chat.question.send",
     "components.native-chat.wrapLines",
     "components.newWorkspace.directSetup.askRunDefaultTabs",
     "components.newWorkspace.directSetup.askRunSetup",

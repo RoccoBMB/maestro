@@ -21615,7 +21615,9 @@
       "noVersions": "No saved versions.",
       "versionNumber": "Version {{number}}",
       "versions": "Versions",
-      "detachedHead": "Detached HEAD"
+      "detachedHead": "Detached HEAD",
+      "openSource": "Open source for {{name}}",
+      "liveChat": "Show live chat"
     },
     "decision-cards": {
       "openChat": "Open chat",

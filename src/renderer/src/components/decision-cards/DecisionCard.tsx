@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowUpRight, Check, Loader2, X } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, Check, Loader2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SecuritySurface } from '@/components/ui/security-surface'
@@ -26,12 +26,14 @@ export function DecisionCard({
   phase,
   onAnswer,
   onOpenThread,
+  onCollapse,
   replyRef
 }: {
   card: DecisionCardSpec
   phase: DecisionCardPhase
   onAnswer: (answer: DecisionAnswer) => void
   onOpenThread?: () => void
+  onCollapse?: () => void
   /** Lets a host route typing and paste into the reply field. */
   replyRef?: React.Ref<HTMLInputElement>
 }): React.JSX.Element {
@@ -114,6 +116,20 @@ export function DecisionCard({
           />
           <span className="font-medium text-foreground">{card.agentName}</span>
           {card.context ? <span className="min-w-0 truncate">{card.context}</span> : null}
+          {onCollapse && (
+            <span className="ml-auto">
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                disabled={busy}
+                aria-expanded
+                aria-label={translate('components.native-chat.prompt.collapse', 'Collapse')}
+                onClick={onCollapse}
+              >
+                <ChevronDown />
+              </Button>
+            </span>
+          )}
           {onOpenThread ? (
             <span className="ml-auto">
               <Button
@@ -176,7 +192,11 @@ export function DecisionCard({
                 disabled={blocked(action)}
                 onClick={() => press(action)}
               >
-                <span className="truncate">{fillActionLabel(card, action.label, selection)}</span>
+                <span className="truncate">
+                  {action === card.primary && reply.trim() && !selection.length
+                    ? translate('components.native-chat.question.send', 'Submit')
+                    : fillActionLabel(card, action.label, selection)}
+                </span>
               </Button>
             ))}
           </div>
@@ -190,11 +210,30 @@ export function DecisionCard({
       {!done && card.reply ? (
         <Input
           ref={replyRef}
+          data-native-chat-answer-field={replyRef ? true : undefined}
           density="pill"
+          onPaste={(event) => {
+            const text = event.clipboardData.getData('text/plain')
+            if (/[\r\n]/.test(text)) {
+              // Single-line inputs otherwise strip breaks and join adjacent words.
+              event.preventDefault()
+              const field = event.currentTarget
+              const start = field.selectionStart ?? 0
+              const line = text.replace(/\r\n?|\n/g, ' ')
+              field.setRangeText(line, start, field.selectionEnd ?? start)
+              field.setSelectionRange(start + line.length, start + line.length)
+              type(field.value)
+            }
+          }}
           value={reply}
           onChange={(event) => type(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === 'Enter' && reply.trim() && !blocked(card.primary)) {
+            if (
+              event.key === 'Enter' &&
+              !event.nativeEvent.isComposing &&
+              reply.trim() &&
+              !blocked(card.primary)
+            ) {
               press(card.primary)
             }
           }}

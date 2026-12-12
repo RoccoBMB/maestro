@@ -15,7 +15,9 @@ export function useNativeChatQuestionKeys(
     const card = cardRef.current
     const isNumberKey = /^[1-9]$/.test(event.key)
     const isArrow = event.key === 'ArrowDown' || event.key === 'ArrowUp'
-    const field = card?.querySelector<HTMLTextAreaElement>('[data-native-chat-answer-field]')
+    const field = card?.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+      '[data-native-chat-answer-field]'
+    )
     const inField = field != null && target === field
     if (
       event.defaultPrevented ||
@@ -26,7 +28,11 @@ export function useNativeChatQuestionKeys(
     ) {
       return
     }
-    const rows = Array.from(card?.querySelectorAll<HTMLButtonElement>('button[aria-pressed]') ?? [])
+    const rows = Array.from(
+      card?.querySelectorAll<HTMLButtonElement>(
+        'button[aria-pressed], button[role="radio"], button[role="checkbox"]'
+      ) ?? []
+    )
     const focusedIndex = rows.findIndex((row) => row.contains(target))
     if (
       event.repeat ||

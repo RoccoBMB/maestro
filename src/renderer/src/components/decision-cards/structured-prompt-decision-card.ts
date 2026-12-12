@@ -1,3 +1,4 @@
+import type { AgentJournalQuestion } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import {
   agentSessionPromptQuestions,
   type AgentSessionPromptResponse
@@ -73,7 +74,14 @@ export function decisionCardFromPrompt(
   if (questions.length !== 1) {
     return null
   }
-  const question = questions[0]!
+  return questionDecisionCard(questions[0]!, base, source.surface === 'chat')
+}
+
+export function questionDecisionCard(
+  question: AgentJournalQuestion,
+  base: Pick<DecisionCard, 'id' | 'agentName' | 'context'>,
+  inChat: boolean
+): DecisionCard {
   const choices = question.options.map((option) => ({
     id: option.id,
     label: option.label.replace(RECOMMENDED_SUFFIX, ''),
@@ -83,7 +91,7 @@ export function decisionCardFromPrompt(
   return {
     ...base,
     ...(question.header
-      ? { context: [source.context, question.header].filter(Boolean).join(' · ') }
+      ? { context: [base.context, question.header].filter(Boolean).join(' · ') }
       : {}),
     headline: question.question,
     body: question.multiSelect
@@ -103,7 +111,7 @@ export function decisionCardFromPrompt(
       doneLabel: translate('components.decision-cards.answered', 'Answered'),
       requiresSelection: true
     },
-    secondary: source.surface === 'chat' ? skip() : notNow(),
+    secondary: inChat ? skip() : notNow(),
     ...(question.freeTextQuestionId
       ? {
           reply: {

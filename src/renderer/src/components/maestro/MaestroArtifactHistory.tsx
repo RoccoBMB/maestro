@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { FileText, History, Images, PanelsTopLeft } from 'lucide-react'
+import { Code, History } from 'lucide-react'
+import { MaestroArtifactThumbnail } from './MaestroArtifactThumbnail'
+import { openFileInBrowserTab } from '@/lib/file-preview'
 import { toast } from 'sonner'
 import { getIntlLocale, translate } from '@/i18n/i18n'
 import { basename, joinPath } from '@/lib/path'
@@ -24,6 +26,21 @@ function workspaceDocument(path: string) {
     supported.test(path) &&
     !isQuickOpenAbsolutePath(path) &&
     !path.split(/[\\/]/).some((part) => !part || part === '..' || part === '.')
+  )
+}
+
+function SourceButton({ name, openSource }: { name: string; openSource: () => void }) {
+  return (
+    <button
+      type="button"
+      className="rounded p-2 text-muted-foreground hover:bg-accent"
+      aria-label={translate('components.maestro.openSource', 'Open source for {{name}}', {
+        name
+      })}
+      onClick={openSource}
+    >
+      <Code className="size-3.5" />
+    </button>
   )
 }
 
@@ -120,6 +137,18 @@ export function MaestroArtifactHistory({ worktree, tile }: { worktree: Worktree;
     }
   }
 
+  const preview = (relativePath: string) => {
+    const plan = openFileInBrowserTab({
+      worktreeId: id,
+      filePath: joinPath(path, relativePath),
+      fileExecutionHostId: worktree.hostId
+    })
+    if (plan.status === 'unsupported') {
+      toast.error(plan.message)
+      void open(relativePath)
+    }
+  }
+
   const opened = new Map(
     files
       .filter(
@@ -156,53 +185,71 @@ export function MaestroArtifactHistory({ worktree, tile }: { worktree: Worktree;
           {translate('components.maestro.noVersions', 'No saved versions.')}
         </div>
       )}
-      {items.map((name) => (
-        <div key={name} className="flex min-w-0 flex-col border-b border-r border-border">
-          <button
-            className="flex min-w-0 flex-1 flex-col items-center gap-3 p-4 text-xs hover:bg-accent"
-            title={name}
-            onClick={() =>
-              void open(
-                folder ? `${root}/${folder}/versions/${name}` : `${root}/${name}/index.html`
-              )
-            }
-          >
-            <PanelsTopLeft className="size-7" />
-            <span className="w-full truncate">
-              {folder
-                ? translate('components.maestro.versionNumber', 'Version {{number}}', {
-                    number: name.split('.')[0]
-                  })
-                : name}
-            </span>
-          </button>
-          {!folder && (
+      {items.map((name) => {
+        const relativePath = folder
+          ? `${root}/${folder}/versions/${name}`
+          : `${root}/${name}/index.html`
+        return (
+          <div key={name} className="flex min-w-0 flex-col border-b border-r border-border">
             <button
-              className="flex items-center justify-center gap-1 p-2 text-xs text-muted-foreground hover:bg-accent"
-              onClick={() => showFolder(name)}
+              className="flex min-w-0 flex-1 flex-col items-center gap-3 p-4 text-xs hover:bg-accent"
+              title={name}
+              onClick={() => preview(relativePath)}
             >
-              <History className="size-3.5" />
-              {translate('components.maestro.versions', 'Versions')}
+              <MaestroArtifactThumbnail worktree={worktree} relativePath={relativePath} />
+              <span className="w-full truncate">
+                {folder
+                  ? translate('components.maestro.versionNumber', 'Version {{number}}', {
+                      number: name.split('.')[0]
+                    })
+                  : name}
+              </span>
             </button>
-          )}
-        </div>
-      ))}
+            <div className="flex items-center justify-center">
+              <SourceButton name={name} openSource={() => void open(relativePath)} />
+              {!folder && (
+                <button
+                  className="flex items-center justify-center gap-1 p-2 text-xs text-muted-foreground hover:bg-accent"
+                  onClick={() => showFolder(name)}
+                >
+                  <History className="size-3.5" />
+                  {translate('components.maestro.versions', 'Versions')}
+                </button>
+              )}
+            </div>
+          </div>
+        )
+      })}
       {!folder &&
         documents.map((file) => {
           const fileId = opened.get(file)
-          const Icon = /\.(png|jpe?g|webp|svg)$/i.test(file) ? Images : FileText
-          return (
+          const openSource = () =>
+            fileId ? useAppStore.getState().setActiveFile(fileId, id) : void open(file)
+          const html = /\.html?$/i.test(file)
+          const button = (
             <button
-              className={tile}
+              className={
+                html
+                  ? 'flex min-w-0 flex-1 flex-col items-center gap-3 p-4 text-xs hover:bg-accent'
+                  : tile
+              }
               key={file}
               title={file}
-              onClick={() =>
-                fileId ? useAppStore.getState().setActiveFile(fileId, id) : void open(file)
-              }
+              onClick={html ? () => preview(file) : openSource}
             >
-              <Icon className="size-7" />
+              <MaestroArtifactThumbnail worktree={worktree} relativePath={file} />
               <span className="w-full truncate">{file}</span>
             </button>
+          )
+          return html ? (
+            <div key={file} className="flex min-w-0 flex-col border-b border-r border-border">
+              {button}
+              <div className="flex justify-center">
+                <SourceButton name={file} openSource={openSource} />
+              </div>
+            </div>
+          ) : (
+            button
           )
         })}
     </>
